@@ -1,0 +1,499 @@
+{
+  "formId": "spup_rec_form_04a",
+  "formNumber": "04A",
+  "formTitle": "Checklist for Exemption from Review Form",
+  "versionNumber": "04",
+  "approvalDate": "2023-05-09",
+  "effectivityDate": "2023-07-01",
+  "yesNoOptions": [
+    { "label": "Yes", "value": "yes" },
+    { "label": "No", "value": "no" }
+  ],
+  "dataIdentityOptions": [
+    { "label": "Anonymized", "value": "anonymized" },
+    { "label": "Identifiable", "value": "identifiable" },
+    { "label": "De-identified", "value": "de_identified" }
+  ],
+  "decisionOptions": [
+    { "label": "Qualified for Exemption", "value": "qualified_for_exemption" },
+    { "label": "Unqualified for Exemption", "value": "unqualified_for_exemption" }
+  ],
+  "sections": [
+    {
+      "id": "protocol_information",
+      "title": "I. Protocol Information",
+      "fields": [
+        {
+          "id": "spup_rec_protocol_code",
+          "name": "spupRecProtocolCode",
+          "label": "SPUP REC Protocol Code",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "submission_date",
+          "name": "submissionDate",
+          "label": "Submission Date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "id": "protocol_title",
+          "name": "protocolTitle",
+          "label": "Protocol Title",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "study_site",
+          "name": "studySite",
+          "label": "Study Site",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "principal_investigator",
+          "name": "principalInvestigator",
+          "label": "Name of Principal Investigator",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "sponsor_institution",
+          "name": "sponsorContractResearchOrganizationInstitution",
+          "label": "Sponsor/Contract Research Organization/Institution",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "protocol_assessment",
+      "title": "II. Protocol Assessment",
+      "fields": [
+        {
+          "id": "involves_human_participants_response",
+          "name": "protocolAssessment.involvesHumanParticipants.response",
+          "label": "1. Does this research involve human participants?",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "involves_human_participants_comments",
+          "name": "protocolAssessment.involvesHumanParticipants.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "uses_non_identifiable_human_tissue_response",
+          "name": "protocolAssessment.usesNonIdentifiableHumanTissueBiologicalSamples.response",
+          "label": "2. Does this research involve use of non-identifiable human tissue/biological samples?",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "uses_non_identifiable_human_tissue_comments",
+          "name": "protocolAssessment.usesNonIdentifiableHumanTissueBiologicalSamples.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "uses_non_identifiable_public_data_response",
+          "name": "protocolAssessment.usesNonIdentifiablePubliclyAvailableData.response",
+          "label": "3. Does this research involve use of non-identifiable publicly available data?",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "uses_non_identifiable_public_data_comments",
+          "name": "protocolAssessment.usesNonIdentifiablePubliclyAvailableData.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "involves_interaction_with_participants_response",
+          "name": "protocolAssessment.involvesInteractionWithHumanParticipants.response",
+          "label": "4. Does this research involve interaction with human participants?",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "involves_interaction_with_participants_comments",
+          "name": "protocolAssessment.involvesInteractionWithHumanParticipants.comments",
+          "label": "Comments",
+          "type": "textarea"
+        }
+      ],
+      "subsections": [
+        {
+          "id": "type_of_research",
+          "title": "5. Type of Research",
+          "fields": [
+            {
+              "id": "institutional_quality_assurance_response",
+              "name": "protocolAssessment.typeOfResearch.institutionalQualityAssurance.response",
+              "label": "5.1 Institutional quality assurance",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "institutional_quality_assurance_comments",
+              "name": "protocolAssessment.typeOfResearch.institutionalQualityAssurance.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "evaluation_public_service_program_response",
+              "name": "protocolAssessment.typeOfResearch.evaluationOfPublicServiceProgram.response",
+              "label": "5.2 Evaluation of public service program",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "evaluation_public_service_program_comments",
+              "name": "protocolAssessment.typeOfResearch.evaluationOfPublicServiceProgram.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "public_health_surveillance_response",
+              "name": "protocolAssessment.typeOfResearch.publicHealthSurveillance.response",
+              "label": "5.3 Public health surveillance",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "public_health_surveillance_comments",
+              "name": "protocolAssessment.typeOfResearch.publicHealthSurveillance.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "educational_evaluation_activities_response",
+              "name": "protocolAssessment.typeOfResearch.educationalEvaluationActivities.response",
+              "label": "5.4 Educational evaluation activities",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "educational_evaluation_activities_comments",
+              "name": "protocolAssessment.typeOfResearch.educationalEvaluationActivities.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "consumer_acceptability_test_response",
+              "name": "protocolAssessment.typeOfResearch.consumerAcceptabilityTest.response",
+              "label": "5.5 Consumer acceptability test",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "consumer_acceptability_test_comments",
+              "name": "protocolAssessment.typeOfResearch.consumerAcceptabilityTest.comments",
+              "label": "Comments",
+              "type": "textarea"
+            }
+          ]
+        },
+        {
+          "id": "methods_of_data_collection",
+          "title": "6. What is/are the method/s of data collection?",
+          "fields": [
+            {
+              "id": "surveys_questionnaires_response",
+              "name": "protocolAssessment.methodsOfDataCollection.surveysQuestionnaires.response",
+              "label": "6.1 Surveys and/or questionnaire",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "surveys_questionnaires_comments",
+              "name": "protocolAssessment.methodsOfDataCollection.surveysQuestionnaires.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "interviews_fgd_response",
+              "name": "protocolAssessment.methodsOfDataCollection.interviewsFocusGroupDiscussion.response",
+              "label": "6.2 Interviews or focus group discussion",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "interviews_fgd_comments",
+              "name": "protocolAssessment.methodsOfDataCollection.interviewsFocusGroupDiscussion.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "public_observations_response",
+              "name": "protocolAssessment.methodsOfDataCollection.publicObservations.response",
+              "label": "6.3 Public observations",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "public_observations_comments",
+              "name": "protocolAssessment.methodsOfDataCollection.publicObservations.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "existing_data_only_response",
+              "name": "protocolAssessment.methodsOfDataCollection.researchUsingExistingData.response",
+              "label": "6.4 Research which only uses existing data",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "existing_data_only_comments",
+              "name": "protocolAssessment.methodsOfDataCollection.researchUsingExistingData.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "audio_video_recordings_response",
+              "name": "protocolAssessment.methodsOfDataCollection.audioVideoRecordings.response",
+              "label": "6.5 Audio/video recordings",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "audio_video_recordings_comments",
+              "name": "protocolAssessment.methodsOfDataCollection.audioVideoRecordings.comments",
+              "label": "Comments",
+              "type": "textarea"
+            }
+          ]
+        },
+        {
+          "id": "data_identifiability",
+          "title": "7. Will the collected data be anonymized or identifiable?",
+          "fields": [
+            {
+              "id": "data_identifiability_response",
+              "name": "protocolAssessment.dataIdentifiability.response",
+              "label": "Data classification",
+              "type": "radio",
+              "optionsRef": "dataIdentityOptions"
+            },
+            {
+              "id": "data_identifiability_comments",
+              "name": "protocolAssessment.dataIdentifiability.comments",
+              "label": "Comments",
+              "type": "textarea"
+            }
+          ]
+        },
+        {
+          "id": "foreseeable_risk",
+          "title": "8. Foreseeable Risk",
+          "fields": [
+            {
+              "id": "foreseeable_risk_response",
+              "name": "protocolAssessment.foreseeableRiskAboveEverydayLife.response",
+              "label": "8. Is this research likely to involve any foreseeable risk of harm or discomfort to participants; above the level experienced in everyday life?",
+              "type": "radio",
+              "optionsRef": "yesNoOptions"
+            },
+            {
+              "id": "foreseeable_risk_comments",
+              "name": "protocolAssessment.foreseeableRiskAboveEverydayLife.comments",
+              "label": "Comments",
+              "type": "textarea"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "risk_assessment",
+      "title": "III. Risk Assessment",
+      "fields": [
+        {
+          "id": "vulnerable_groups_response",
+          "name": "riskAssessment.vulnerableGroups.response",
+          "label": "9.1 Any vulnerable group/s",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "vulnerable_groups_comments",
+          "name": "riskAssessment.vulnerableGroups.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "sensitive_topics_response",
+          "name": "riskAssessment.sensitiveTopics.response",
+          "label": "9.2 Sensitive topics that may make participants feel uncomfortable (i.e. sexual behavior, illegal activities, racial biases, etc.)",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "sensitive_topics_comments",
+          "name": "riskAssessment.sensitiveTopics.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "use_of_drugs_response",
+          "name": "riskAssessment.useOfDrugs.response",
+          "label": "9.3 Use of Drugs",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "use_of_drugs_comments",
+          "name": "riskAssessment.useOfDrugs.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "invasive_procedure_response",
+          "name": "riskAssessment.invasiveProcedure.response",
+          "label": "9.4 Invasive procedure (e.g. blood sampling)",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "invasive_procedure_comments",
+          "name": "riskAssessment.invasiveProcedure.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "physical_stress_response",
+          "name": "riskAssessment.physicalStressDistress.response",
+          "label": "9.5 Physical stress/distress, discomfort",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "physical_stress_comments",
+          "name": "riskAssessment.physicalStressDistress.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "psychological_stress_response",
+          "name": "riskAssessment.psychologicalMentalStressDistress.response",
+          "label": "9.6 Psychological/mental stress/distress",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "psychological_stress_comments",
+          "name": "riskAssessment.psychologicalMentalStressDistress.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "deception_response",
+          "name": "riskAssessment.deceptionOrWithholdingInformation.response",
+          "label": "9.7 Deception of/or withholding information from subjects",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "deception_comments",
+          "name": "riskAssessment.deceptionOrWithholdingInformation.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "access_to_data_by_others_response",
+          "name": "riskAssessment.accessToDataByOthers.response",
+          "label": "9.8 Access to data by individuals or organizations other than the investigators",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "access_to_data_by_others_comments",
+          "name": "riskAssessment.accessToDataByOthers.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "conflict_of_interest_issues_response",
+          "name": "riskAssessment.conflictOfInterestIssues.response",
+          "label": "9.9 Conflict of interest issues",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "conflict_of_interest_issues_comments",
+          "name": "riskAssessment.conflictOfInterestIssues.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "other_ethical_dilemmas_response",
+          "name": "riskAssessment.otherEthicalDilemmas.response",
+          "label": "9.10 Or any other ethical dilemmas",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "other_ethical_dilemmas_comments",
+          "name": "riskAssessment.otherEthicalDilemmas.comments",
+          "label": "Comments",
+          "type": "textarea"
+        },
+        {
+          "id": "blood_sampling_response",
+          "name": "riskAssessment.bloodSamplingInvolved.response",
+          "label": "9.11 Is there any blood sampling involved in the study",
+          "type": "radio",
+          "optionsRef": "yesNoOptions"
+        },
+        {
+          "id": "blood_sampling_comments",
+          "name": "riskAssessment.bloodSamplingInvolved.comments",
+          "label": "Comments",
+          "type": "textarea"
+        }
+      ]
+    },
+    {
+      "id": "decision_section",
+      "title": "Decision",
+      "fields": [
+        {
+          "id": "decision_response",
+          "name": "decision.result",
+          "label": "Decision",
+          "type": "radio",
+          "optionsRef": "decisionOptions"
+        },
+        {
+          "id": "decision_justification",
+          "name": "decision.justification",
+          "label": "Justification for the Decision",
+          "type": "textarea"
+        }
+      ]
+    },
+    {
+      "id": "reviewer_information",
+      "title": "Reviewer Information",
+      "fields": [
+        {
+          "id": "reviewer_name",
+          "name": "reviewerInformation.reviewerName",
+          "label": "Reviewer's Signature over Printed Name",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "review_date",
+          "name": "reviewerInformation.reviewDate",
+          "label": "Review Date",
+          "type": "date",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

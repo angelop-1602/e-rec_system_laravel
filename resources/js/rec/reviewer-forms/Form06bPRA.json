@@ -1,0 +1,381 @@
+{
+  "formId": "spup_rec_form_06b",
+  "formNumber": "06B",
+  "formTitle": "Protocol Review Assessment",
+  "versionNumber": "04",
+  "approvalDate": "2023-05-09",
+  "effectivityDate": "2023-07-01",
+  "responseOptions": [
+    { "label": "Yes", "value": "yes" },
+    { "label": "No", "value": "no" },
+    { "label": "Unable to assess", "value": "unable_to_assess" }
+  ],
+  "recommendationOptions": [
+    { "label": "Approved", "value": "approved" },
+    { "label": "Minor Modifications Required", "value": "minor_modifications_required" },
+    { "label": "Major Modifications Required", "value": "major_modifications_required" },
+    { "label": "Disapproved", "value": "disapproved" }
+  ],
+  "sections": [
+    {
+      "id": "protocol_information",
+      "title": "I. Protocol Information",
+      "fields": [
+        {
+          "id": "spup_rec_protocol_code",
+          "name": "spupRecProtocolCode",
+          "label": "SPUP REC Protocol Code",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "submission_date",
+          "name": "submissionDate",
+          "label": "Submission Date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "id": "protocol_title",
+          "name": "protocolTitle",
+          "label": "Protocol Title",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "study_site",
+          "name": "studySite",
+          "label": "Study Site",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "principal_investigator",
+          "name": "principalInvestigator",
+          "label": "Name of Principal Investigator",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "sponsor_institution",
+          "name": "sponsorContractResearchOrganizationInstitution",
+          "label": "Sponsor/Contract Research Organization/Institution",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "type_of_review",
+          "name": "typeOfReview",
+          "label": "Type of Review",
+          "type": "radio",
+          "required": false,
+          "options": [
+            { "label": "Full Review", "value": "full_review" },
+            { "label": "Expedited", "value": "expedited" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assessment_points",
+      "title": "II. Assessment Points",
+      "subsections": [
+        {
+          "id": "social_value_section",
+          "title": "1. Social Value",
+          "fields": [
+            {
+              "id": "social_value_response",
+              "name": "assessmentPoints.socialValue.response",
+              "label": "Does the study have scientific or social value?",
+              "type": "radio",
+              "required": false,
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "social_value_comments",
+              "name": "assessmentPoints.socialValue.comments",
+              "label": "Comments",
+              "type": "textarea",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "scientific_soundness_section",
+          "title": "2. Scientific Soundness",
+          "fields": [
+            {
+              "id": "study_objectives_response",
+              "name": "assessmentPoints.scientificSoundness.studyObjectives.response",
+              "label": "2.1 Study Objectives - Is/are the proposal's scientific question/s reasonable?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "study_objectives_comments",
+              "name": "assessmentPoints.scientificSoundness.studyObjectives.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "literature_review_response",
+              "name": "assessmentPoints.scientificSoundness.literatureReview.response",
+              "label": "2.2 Literature Review - Does the protocol adequately present informational background as to the result of previous studies prior to human experimentation?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "literature_review_comments",
+              "name": "assessmentPoints.scientificSoundness.literatureReview.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "research_sampling_design_response",
+              "name": "assessmentPoints.scientificSoundness.researchAndSamplingDesign.response",
+              "label": "2.3 Research and Sampling Design - Is the study design, sampling method and techniques appropriate?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "research_sampling_design_comments",
+              "name": "assessmentPoints.scientificSoundness.researchAndSamplingDesign.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "data_collection_response",
+              "name": "assessmentPoints.scientificSoundness.specimenDataCollectionProcessingStorage.response",
+              "label": "2.4 Specimen/Data Collection, Processing, Storage - Are the procedures in collecting, processing, and storing data adequate?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "data_collection_comments",
+              "name": "assessmentPoints.scientificSoundness.specimenDataCollectionProcessingStorage.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "inclusion_exclusion_response",
+              "name": "assessmentPoints.scientificSoundness.inclusionExclusionCriteria.response",
+              "label": "2.5 Inclusion/Exclusion Criteria - Are the features of the target population appropriate?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "inclusion_exclusion_comments",
+              "name": "assessmentPoints.scientificSoundness.inclusionExclusionCriteria.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "withdrawal_criteria_response",
+              "name": "assessmentPoints.scientificSoundness.withdrawalCriteria.response",
+              "label": "2.6 Withdrawal Criteria - Is there a provision for withdrawal from the research?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "withdrawal_criteria_comments",
+              "name": "assessmentPoints.scientificSoundness.withdrawalCriteria.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "facilities_response",
+              "name": "assessmentPoints.scientificSoundness.facilitiesInfrastructureAtStudySite.response",
+              "label": "2.7 Facilities/Infrastructure at Study Site - Are the research facilities adequate?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "facilities_comments",
+              "name": "assessmentPoints.scientificSoundness.facilitiesInfrastructureAtStudySite.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "investigator_qualification_response",
+              "name": "assessmentPoints.scientificSoundness.investigatorQualificationCompetenceExperience.response",
+              "label": "2.8 Investigator's Qualification, Competence, and Experience - Is/are the investigator/s adequately trained and do they have sufficient experience?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "investigator_qualification_comments",
+              "name": "assessmentPoints.scientificSoundness.investigatorQualificationCompetenceExperience.comments",
+              "label": "Comments",
+              "type": "textarea"
+            }
+          ]
+        },
+        {
+          "id": "ethical_soundness_section",
+          "title": "3. Ethical Soundness",
+          "fields": [
+            {
+              "id": "privacy_confidentiality_response",
+              "name": "assessmentPoints.ethicalSoundness.privacyAndConfidentialitySafeguards.response",
+              "label": "3.1 Privacy and Confidentiality Safeguards - Does the research ensure to protect privacy and confidentiality of participant information?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "privacy_confidentiality_comments",
+              "name": "assessmentPoints.ethicalSoundness.privacyAndConfidentialitySafeguards.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "conflict_of_interest_response",
+              "name": "assessmentPoints.ethicalSoundness.conflictOfInterest.response",
+              "label": "3.2 Conflict of Interest - Does the research ensure mechanism of management of conflict arising from financial, familial, or proprietary considerations from PI, sponsor, or the study site?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "conflict_of_interest_comments",
+              "name": "assessmentPoints.ethicalSoundness.conflictOfInterest.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "human_participants_response",
+              "name": "assessmentPoints.ethicalSoundness.involvementOfHumanParticipants.response",
+              "label": "3.3 Involvement of Human Participants - Does the research need to be carried out with human participants?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "human_participants_comments",
+              "name": "assessmentPoints.ethicalSoundness.involvementOfHumanParticipants.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "vulnerable_population_response",
+              "name": "assessmentPoints.ethicalSoundness.involvementOfVulnerablePopulations.response",
+              "label": "3.4 Involvement of Vulnerable Populations - Does the study involve individuals who belong to vulnerable group?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "vulnerable_population_comments",
+              "name": "assessmentPoints.ethicalSoundness.involvementOfVulnerablePopulations.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "participant_selection_response",
+              "name": "assessmentPoints.ethicalSoundness.participantSelectionVoluntaryNonCoerciveRecruitment.response",
+              "label": "3.5 Participant Selection - Voluntary, Non-coercive Recruitment - Are appropriate mechanisms in place to protect above individual in vulnerable group?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "participant_selection_comments",
+              "name": "assessmentPoints.ethicalSoundness.participantSelectionVoluntaryNonCoerciveRecruitment.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "risk_benefit_response",
+              "name": "assessmentPoints.ethicalSoundness.riskBenefitRatio.response",
+              "label": "3.6 Risk-Benefit Ratio - Does the protocol adequately address the risk/benefit balance?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "risk_benefit_comments",
+              "name": "assessmentPoints.ethicalSoundness.riskBenefitRatio.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "informed_consent_process_response",
+              "name": "assessmentPoints.ethicalSoundness.informedConsentProcess.response",
+              "label": "3.7 Informed Consent Process - Is the informed consent procedure/assent form adequately and culturally appropriate?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "informed_consent_process_comments",
+              "name": "assessmentPoints.ethicalSoundness.informedConsentProcess.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "community_considerations_response",
+              "name": "assessmentPoints.ethicalSoundness.communityConsiderations.response",
+              "label": "3.8 Community Considerations - Does the study offer substantial and relevant contribution to local communities and address possible stigma or draining of local capacity?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "community_considerations_comments",
+              "name": "assessmentPoints.ethicalSoundness.communityConsiderations.comments",
+              "label": "Comments",
+              "type": "textarea"
+            },
+            {
+              "id": "collaborative_study_response",
+              "name": "assessmentPoints.ethicalSoundness.collaborativeStudyTermsOfReference.response",
+              "label": "3.9 Collaborative Study Terms of Reference - Does the study present clear terms on IP rights, publication rights, information and responsibility sharing, transparency, and capacity building?",
+              "type": "radio",
+              "optionsRef": "responseOptions"
+            },
+            {
+              "id": "collaborative_study_comments",
+              "name": "assessmentPoints.ethicalSoundness.collaborativeStudyTermsOfReference.comments",
+              "label": "Comments",
+              "type": "textarea"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recommendation_section",
+      "title": "Recommendation",
+      "fields": [
+        {
+          "id": "recommendation_decision",
+          "name": "recommendation.decision",
+          "label": "Recommendation",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "recommendationOptions"
+        },
+        {
+          "id": "recommendation_justification",
+          "name": "recommendation.justificationForRecommendation",
+          "label": "Justification for the Recommendation",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "reviewer_information",
+      "title": "Reviewer Information",
+      "fields": [
+        {
+          "id": "reviewer_name",
+          "name": "reviewerInformation.reviewerName",
+          "label": "Reviewer's Signature over Printed Name",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "review_date",
+          "name": "reviewerInformation.reviewDate",
+          "label": "Review Date",
+          "type": "date",
+          "required": false
+        }
+      ]
+    }
+  ]
+}n

@@ -1,0 +1,371 @@
+{
+  "formId": "spup_rec_form_06c",
+  "formNumber": "06C",
+  "formTitle": "Informed Consent Assessment",
+  "versionNumber": "04",
+  "approvalDate": "2023-05-09",
+  "effectivityDate": "2023-07-01",
+  "responseOptions": [
+    { "label": "Yes", "value": "yes" },
+    { "label": "No", "value": "no" },
+    { "label": "Unable to assess", "value": "unable_to_assess" }
+  ],
+  "recommendationOptions": [
+    { "label": "Approved", "value": "approved" },
+    { "label": "Minor Modifications Required", "value": "minor_modifications_required" },
+    { "label": "Major Modifications Required", "value": "major_modifications_required" },
+    { "label": "Disapproved", "value": "disapproved" }
+  ],
+  "sections": [
+    {
+      "id": "protocol_information",
+      "title": "I. Protocol Information",
+      "fields": [
+        {
+          "id": "spup_rec_protocol_code",
+          "name": "spupRecProtocolCode",
+          "label": "SPUP REC Protocol Code",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "submission_date",
+          "name": "submissionDate",
+          "label": "Submission Date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "id": "protocol_title",
+          "name": "protocolTitle",
+          "label": "Protocol Title",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "study_site",
+          "name": "studySite",
+          "label": "Study Site",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "principal_investigator",
+          "name": "principalInvestigator",
+          "label": "Name of Principal Investigator",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "sponsor_institution",
+          "name": "sponsorContractResearchOrganizationInstitution",
+          "label": "Sponsor/Contract Research Organization/Institution",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "guide_questions_for_assessment",
+      "title": "II. Guide Questions for Assessment",
+      "fields": [
+        {
+          "id": "research_purpose_stated_response",
+          "name": "guideQuestions.researchPurposeStated.response",
+          "label": "1. Does the Informed Consent document state that the procedures are primarily intended for research?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "research_purpose_stated_comments",
+          "name": "guideQuestions.researchPurposeStated.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "consent_procedures_appropriate_response",
+          "name": "guideQuestions.consentProceduresAppropriate.response",
+          "label": "2. Are procedures for obtaining Informed Consent appropriate?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "consent_procedures_appropriate_comments",
+          "name": "guideQuestions.consentProceduresAppropriate.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "comprehensive_relevant_information_response",
+          "name": "guideQuestions.comprehensiveRelevantInformation.response",
+          "label": "3. Does the Informed Consent document contain comprehensive and relevant information?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "comprehensive_relevant_information_comments",
+          "name": "guideQuestions.comprehensiveRelevantInformation.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "protocol_consistency_response",
+          "name": "guideQuestions.protocolConsistency.response",
+          "label": "4. Is the information provided in the protocol consistent with those in the consent form?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "protocol_consistency_comments",
+          "name": "guideQuestions.protocolConsistency.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "study_related_risks_response",
+          "name": "guideQuestions.studyRelatedRisks.response",
+          "label": "5. Are study related risks mentioned in the consent form?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "study_related_risks_comments",
+          "name": "guideQuestions.studyRelatedRisks.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "language_understandable_response",
+          "name": "guideQuestions.languageUnderstandable.response",
+          "label": "6. Is the language in the Informed Consent document understandable?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "language_understandable_comments",
+          "name": "guideQuestions.languageUnderstandable.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "translated_local_language_response",
+          "name": "guideQuestions.translatedLocalLanguage.response",
+          "label": "7. Is the Informed Consent translated into the local language/dialect?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "translated_local_language_comments",
+          "name": "guideQuestions.translatedLocalLanguage.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "protection_vulnerable_participants_response",
+          "name": "guideQuestions.protectionVulnerableParticipants.response",
+          "label": "8. Is there adequate protection of vulnerable participants?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "protection_vulnerable_participants_comments",
+          "name": "guideQuestions.protectionVulnerableParticipants.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "types_of_consent_forms_appropriate_response",
+          "name": "guideQuestions.typesOfConsentFormsAppropriate.response",
+          "label": "9. Are the different types of consent forms (assent, legally acceptable representative) appropriate for the types of study participants?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "types_of_consent_forms_appropriate_comments",
+          "name": "guideQuestions.typesOfConsentFormsAppropriate.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "contact_details_included_response",
+          "name": "guideQuestions.contactDetailsIncluded.response",
+          "label": "10. Are names and contact numbers from the research team and the SPUP REC in the informed consent?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "contact_details_included_comments",
+          "name": "guideQuestions.contactDetailsIncluded.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "privacy_confidentiality_mentioned_response",
+          "name": "guideQuestions.privacyConfidentialityMentioned.response",
+          "label": "11. Does the ICF mention privacy and confidentiality protection?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "privacy_confidentiality_mentioned_comments",
+          "name": "guideQuestions.privacyConfidentialityMentioned.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "inducement_for_participation_response",
+          "name": "guideQuestions.inducementForParticipation.response",
+          "label": "12. Is there any inducement for participation?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "inducement_for_participation_comments",
+          "name": "guideQuestions.inducementForParticipation.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "medical_psychosocial_support_response",
+          "name": "guideQuestions.medicalPsychosocialSupport.response",
+          "label": "13. Is there provision for medical / psychosocial support?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "medical_psychosocial_support_comments",
+          "name": "guideQuestions.medicalPsychosocialSupport.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "treatment_study_related_injuries_response",
+          "name": "guideQuestions.treatmentStudyRelatedInjuries.response",
+          "label": "14. Is there provision for treatment of study-related injuries?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "treatment_study_related_injuries_comments",
+          "name": "guideQuestions.treatmentStudyRelatedInjuries.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "provision_for_compensation_response",
+          "name": "guideQuestions.provisionForCompensation.response",
+          "label": "15. Is there provision for compensation?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "provision_for_compensation_comments",
+          "name": "guideQuestions.provisionForCompensation.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "participant_responsibilities_response",
+          "name": "guideQuestions.participantResponsibilities.response",
+          "label": "16. Does the ICF clearly describe the responsibilities of the participants?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "participant_responsibilities_comments",
+          "name": "guideQuestions.participantResponsibilities.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "id": "benefits_of_participation_response",
+          "name": "guideQuestions.benefitsOfParticipation.response",
+          "label": "17. Does the ICF describe the benefits of participating in the research?",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "responseOptions"
+        },
+        {
+          "id": "benefits_of_participation_comments",
+          "name": "guideQuestions.benefitsOfParticipation.comments",
+          "label": "Comments",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "recommendation_section",
+      "title": "Recommendation",
+      "fields": [
+        {
+          "id": "recommendation_decision",
+          "name": "recommendation.decision",
+          "label": "Recommendation",
+          "type": "radio",
+          "required": false,
+          "optionsRef": "recommendationOptions"
+        },
+        {
+          "id": "recommendation_justification",
+          "name": "recommendation.justificationForRecommendation",
+          "label": "Justification for the Recommendation",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "reviewer_information",
+      "title": "Reviewer Information",
+      "fields": [
+        {
+          "id": "reviewer_name",
+          "name": "reviewerInformation.reviewerName",
+          "label": "Reviewer's Signature over Printed Name",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "review_date",
+          "name": "reviewerInformation.reviewDate",
+          "label": "Review Date",
+          "type": "date",
+          "required": false
+        }
+      ]
+    }
+  ]
+}
