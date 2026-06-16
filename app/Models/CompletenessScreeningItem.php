@@ -14,6 +14,7 @@ class CompletenessScreeningItem extends Model
         'completeness_screening_session_id',
         'protocol_id',
         'protocol_submission_id',
+        'protocol_review_cycle_id',
         'item_type',
         'item_key',
         'section_key',
@@ -30,6 +31,14 @@ class CompletenessScreeningItem extends Model
     public function session(): BelongsTo
     {
         return $this->belongsTo(CompletenessScreeningSession::class, 'completeness_screening_session_id');
+    }
+
+    /**
+     * @return BelongsTo<ProtocolReviewCycle, $this>
+     */
+    public function reviewCycle(): BelongsTo
+    {
+        return $this->belongsTo(ProtocolReviewCycle::class, 'protocol_review_cycle_id');
     }
 
     /**

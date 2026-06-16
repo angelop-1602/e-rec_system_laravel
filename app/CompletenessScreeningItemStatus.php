@@ -4,6 +4,7 @@ namespace App;
 
 enum CompletenessScreeningItemStatus: string
 {
+    case Pending = 'pending';
     case Accepted = 'accepted';
     case Returned = 'returned';
     case Missing = 'missing';

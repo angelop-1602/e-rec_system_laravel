@@ -37,7 +37,13 @@ The stored `protocol_submissions.payload` keeps the old camelCase keys, includin
 - Form 09B Progress Report Application Form
 - Form 14A Final Report Form
 
-DOCX generation is registered as metadata first. Any library needed to generate filled DOCX files must be approved before adding dependencies.
+## Generated Initial Submission Documents
+
+- Form 07A Protocol Review Application Form is generated automatically from the public submission Protocol Information step.
+- The generated DOCX is stored on the private `rec` disk under the active initial submission's `submitted_files/` folder.
+- The generated file uses slot key `protocolReviewApplicationForm` and document type `form07aProtocolReviewApplication`.
+
+Other DOCX generation remains registered as metadata first. Any library needed for future templates must be approved before adding dependencies.
 
 ## Private REC Storage Layout
 

@@ -18,6 +18,7 @@ class ReviewAssignment extends Model
 
     protected $fillable = [
         'protocol_id',
+        'protocol_review_cycle_id',
         'reviewer_id',
         'assigned_by',
         'review_route',
@@ -33,6 +34,14 @@ class ReviewAssignment extends Model
     public function protocol(): BelongsTo
     {
         return $this->belongsTo(Protocol::class);
+    }
+
+    /**
+     * @return BelongsTo<ProtocolReviewCycle, $this>
+     */
+    public function reviewCycle(): BelongsTo
+    {
+        return $this->belongsTo(ProtocolReviewCycle::class, 'protocol_review_cycle_id');
     }
 
     /**

@@ -30,6 +30,14 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasMany(UserRole::class);
     }
 
+    /**
+     * @return HasMany<ReviewAssignment, $this>
+     */
+    public function reviewAssignments(): HasMany
+    {
+        return $this->hasMany(ReviewAssignment::class, 'reviewer_id');
+    }
+
     public function hasRole(AppRole|string $role): bool
     {
         $roleValue = $role instanceof AppRole ? $role->value : $role;

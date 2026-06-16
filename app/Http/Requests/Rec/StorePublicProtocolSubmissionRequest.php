@@ -11,6 +11,7 @@ class StorePublicProtocolSubmissionRequest extends FormRequest
      * @var list<string>
      */
     public const DOCUMENT_SLOT_KEYS = [
+        'protocolReviewApplicationForm',
         'endorsementLetter',
         'researchProposal',
         'abstract',
@@ -41,7 +42,7 @@ class StorePublicProtocolSubmissionRequest extends FormRequest
      */
     private const FILE_RULES = [
         'file',
-        'mimetypes:application/msword,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png',
+        'mimetypes:application/pdf,image/jpeg,image/png,image/gif,image/webp',
         'max:51200',
     ];
 
@@ -62,7 +63,6 @@ class StorePublicProtocolSubmissionRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:300'],
-            'short_title' => ['nullable', 'string', 'max:120'],
             'pi_name' => ['required', 'string', 'max:160'],
             'pi_email' => ['required', 'email', 'max:160'],
             'pi_contact_number' => ['required', 'string', 'max:80'],
@@ -75,13 +75,12 @@ class StorePublicProtocolSubmissionRequest extends FormRequest
             'advisers' => ['nullable', 'array', 'max:1'],
             'advisers.*.name' => ['nullable', 'string', 'max:160'],
             'co_researchers' => ['nullable', 'array', 'max:20'],
+            'co_researchers.*' => ['array:name'],
             'co_researchers.*.name' => ['nullable', 'string', 'max:160'],
-            'co_researchers.*.position_institution' => ['nullable', 'string', 'max:200'],
             'brief_description' => ['required', 'string', 'max:4000'],
             'does_not_involve_human_participants' => ['nullable', 'boolean'],
             'uses_informed_consent' => ['nullable', 'boolean'],
             'study_type' => ['required', Rule::in(['human', 'animal', 'non_human'])],
-            'risk_level' => ['nullable', Rule::in(['minimal', 'more_than_minimal', 'not_applicable'])],
             'non_human_study_kind' => ['nullable', Rule::in(['animal', 'non_human'])],
             'nature_of_study' => ['required', Rule::in(['undergraduate_thesis', 'masters_thesis', 'doctoral_dissertation', 'faculty_staff_research', 'funded_research', 'others'])],
             'nature_of_study_other' => ['nullable', 'string', 'max:200'],
@@ -160,7 +159,7 @@ class StorePublicProtocolSubmissionRequest extends FormRequest
             'otherRecReasonForSpupApproval' => $this->string('other_rec_reason_for_spup_approval')->trim()->toString(),
             'otherRecStatusOrDetails' => $this->string('other_rec_status_or_details')->trim()->toString(),
             'participantCount' => $doesNotInvolveHumanParticipants ? null : ($this->integer('participant_count') ?: null),
-            'participantDescription' => $doesNotInvolveHumanParticipants ? '' : $this->string('participant_description')->trim()->toString(),
+            'participantDescription' => $this->string('participant_description')->trim()->toString(),
             'piAddress' => $this->string('pi_address')->trim()->toString(),
             'piContactNumber' => $this->string('pi_contact_number')->trim()->toString(),
             'piDepartment' => $this->string('pi_department')->trim()->toString(),
@@ -169,8 +168,7 @@ class StorePublicProtocolSubmissionRequest extends FormRequest
             'piName' => $this->string('pi_name')->trim()->toString(),
             'piPosition' => $this->string('pi_position')->trim()->toString(),
             'piPositionInstitution' => $piPositionInstitution,
-            'riskLevel' => $doesNotInvolveHumanParticipants ? 'not_applicable' : $this->string('risk_level')->toString(),
-            'shortTitle' => $this->string('short_title')->trim()->toString(),
+            'riskLevel' => null,
             'startDate' => $this->string('start_date')->toString(),
             'studySite' => $this->string('study_site')->toString(),
             'studySiteDetails' => $this->string('study_site_details')->trim()->toString(),
@@ -195,11 +193,15 @@ class StorePublicProtocolSubmissionRequest extends FormRequest
                 }
 
                 if ($this->input('study_type') === 'human' && ! $this->filled('participant_description')) {
-                    $validator->errors()->add('participant_description', 'Describe the participants for human-participant studies.');
+                    $validator->errors()->add('participant_description', 'Enter the type and brief description of participants.');
                 }
 
                 if ($this->input('study_type') !== 'human' && ! $this->filled('non_human_study_kind')) {
                     $validator->errors()->add('non_human_study_kind', 'Choose whether the non-human study is animal-based or other non-human research.');
+                }
+
+                if ($this->input('study_type') !== 'human' && ! $this->filled('participant_description')) {
+                    $validator->errors()->add('participant_description', 'Explain why this protocol does not involve human participants.');
                 }
 
                 if ($this->input('nature_of_study') === 'others' && ! $this->filled('nature_of_study_other')) {
@@ -248,7 +250,7 @@ class StorePublicProtocolSubmissionRequest extends FormRequest
     }
 
     /**
-     * @return list<array{name: string, positionInstitution: string}>
+     * @return list<array{name: string}>
      */
     private function coResearchersPayload(): array
     {
@@ -256,9 +258,8 @@ class StorePublicProtocolSubmissionRequest extends FormRequest
             ->filter(fn (mixed $entry): bool => is_array($entry))
             ->map(fn (array $entry): array => [
                 'name' => trim((string) ($entry['name'] ?? '')),
-                'positionInstitution' => trim((string) ($entry['position_institution'] ?? '')),
             ])
-            ->filter(fn (array $entry): bool => $entry['name'] !== '' || $entry['positionInstitution'] !== '')
+            ->filter(fn (array $entry): bool => $entry['name'] !== '')
             ->values()
             ->all();
     }

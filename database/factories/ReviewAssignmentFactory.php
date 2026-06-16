@@ -24,6 +24,7 @@ class ReviewAssignmentFactory extends Factory
     {
         return [
             'protocol_id' => Protocol::factory()->submitted(),
+            'protocol_review_cycle_id' => null,
             'reviewer_id' => User::factory(),
             'assigned_by' => User::factory(),
             'review_route' => ReviewRoute::Expedited,

@@ -11,6 +11,7 @@ use App\Models\Decision;
 use App\Models\Protocol;
 use App\ProtocolStatus;
 use App\ReviewRoute;
+use App\Services\Rec\ProtocolReviewCycleService;
 use App\Services\Rec\ProtocolVersionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 
 class DecisionController extends Controller
 {
-    public function store(StoreDecisionRequest $request, Protocol $protocol, ProtocolVersionService $versions): RedirectResponse
+    public function store(StoreDecisionRequest $request, Protocol $protocol, ProtocolVersionService $versions, ProtocolReviewCycleService $reviewCycles): RedirectResponse
     {
         abort_if($protocol->status === ProtocolStatus::PendingEmailVerification || ! $protocol->email_verified_at, 404);
         abort_unless($protocol->current_submission_id && $protocol->review_route, 422);
@@ -27,9 +28,10 @@ class DecisionController extends Controller
         $decisionResult = DecisionResult::from($request->string('decision_result')->toString());
         $this->ensureDecisionMatchesRoute($protocol->review_route, $decisionResult);
 
-        $decision = DB::transaction(function () use ($request, $protocol, $decisionResult, $versions): Decision {
+        $decision = DB::transaction(function () use ($request, $protocol, $decisionResult, $versions, $reviewCycles): Decision {
             $fromStatus = $protocol->status;
             $toStatus = $this->statusForDecision($decisionResult);
+            $cycle = $reviewCycles->ensureForCurrentSubmission($protocol);
 
             $decision = Decision::updateOrCreate(
                 [
@@ -37,6 +39,7 @@ class DecisionController extends Controller
                     'protocol_submission_id' => $protocol->current_submission_id,
                 ],
                 [
+                    'protocol_review_cycle_id' => $cycle?->id,
                     'review_route' => $protocol->review_route,
                     'decision_result' => $decisionResult,
                     'decided_by' => $request->user()?->id,
@@ -53,6 +56,7 @@ class DecisionController extends Controller
             $decision->documents()->updateOrCreate(
                 ['document_type' => $documentType],
                 [
+                    'protocol_review_cycle_id' => $cycle?->id,
                     'protocol_id' => $protocol->id,
                     'payload' => [
                         'template' => $this->templateForDocument($documentType),
@@ -68,6 +72,9 @@ class DecisionController extends Controller
             ])->save();
 
             $versions->closeCurrentSubmissionForDecision($protocol, $decisionResult);
+            if ($cycle) {
+                $reviewCycles->markDecisionIssued($cycle, $request->date('meeting_date'));
+            }
             $protocol->recordEvent('chair_issued_decision', $toStatus, $decision->summary, $fromStatus);
 
             return $decision->load('protocol.submitter');

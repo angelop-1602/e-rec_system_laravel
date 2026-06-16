@@ -10,6 +10,7 @@ class DecisionDocument extends Model
 {
     protected $fillable = [
         'decision_id',
+        'protocol_review_cycle_id',
         'protocol_id',
         'document_type',
         'disk',
@@ -25,6 +26,14 @@ class DecisionDocument extends Model
     public function decision(): BelongsTo
     {
         return $this->belongsTo(Decision::class);
+    }
+
+    /**
+     * @return BelongsTo<ProtocolReviewCycle, $this>
+     */
+    public function reviewCycle(): BelongsTo
+    {
+        return $this->belongsTo(ProtocolReviewCycle::class, 'protocol_review_cycle_id');
     }
 
     /**

@@ -11,6 +11,7 @@ use App\ReviewRoute;
 use App\SubmissionKind;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -20,7 +21,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('user_roles', function (Blueprint $table) {
+        $this->createTableIfMissing('user_roles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('role');
@@ -30,7 +31,7 @@ return new class extends Migration
             $table->index('role');
         });
 
-        Schema::create('rec_submitters', function (Blueprint $table) {
+        $this->createTableIfMissing('rec_submitters', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
@@ -44,7 +45,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('protocols', function (Blueprint $table) {
+        $this->createTableIfMissing('protocols', function (Blueprint $table) {
             $table->id();
             $table->foreignId('rec_submitter_id')->constrained()->restrictOnDelete();
             $table->string('protocol_code')->nullable()->unique();
@@ -64,7 +65,7 @@ return new class extends Migration
             $table->index('rec_submitter_id');
         });
 
-        Schema::create('protocol_submissions', function (Blueprint $table) {
+        $this->createTableIfMissing('protocol_submissions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('protocol_id')->constrained()->cascadeOnDelete();
             $table->string('submission_kind')->default(SubmissionKind::Initial->value)->index();
@@ -79,7 +80,7 @@ return new class extends Migration
             $table->index('submitted_by_rec_submitter_id');
         });
 
-        Schema::create('protocol_files', function (Blueprint $table) {
+        $this->createTableIfMissing('protocol_files', function (Blueprint $table) {
             $table->id();
             $table->foreignId('protocol_id')->constrained()->cascadeOnDelete();
             $table->foreignId('protocol_submission_id')->nullable()->constrained()->nullOnDelete();
@@ -98,7 +99,7 @@ return new class extends Migration
             $table->index('category');
         });
 
-        Schema::create('workflow_events', function (Blueprint $table) {
+        $this->createTableIfMissing('workflow_events', function (Blueprint $table) {
             $table->id();
             $table->foreignId('protocol_id')->constrained()->cascadeOnDelete();
             $table->string('actor_type')->nullable();
@@ -114,7 +115,7 @@ return new class extends Migration
             $table->index('event_type');
         });
 
-        Schema::create('review_assignments', function (Blueprint $table) {
+        $this->createTableIfMissing('review_assignments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('protocol_id')->constrained()->cascadeOnDelete();
             $table->foreignId('reviewer_id')->constrained('users')->cascadeOnDelete();
@@ -129,7 +130,7 @@ return new class extends Migration
             $table->index(['protocol_id', 'reviewer_id']);
         });
 
-        Schema::create('review_submissions', function (Blueprint $table) {
+        $this->createTableIfMissing('review_submissions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('review_assignment_id')->constrained('review_assignments')->cascadeOnDelete();
             $table->foreignId('protocol_id')->constrained()->cascadeOnDelete();
@@ -143,7 +144,7 @@ return new class extends Migration
             $table->index(['protocol_id', 'reviewer_id']);
         });
 
-        Schema::create('review_issues', function (Blueprint $table) {
+        $this->createTableIfMissing('review_issues', function (Blueprint $table) {
             $table->id();
             $table->foreignId('review_submission_id')->constrained()->cascadeOnDelete();
             $table->text('issue');
@@ -153,7 +154,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('completeness_screening_sessions', function (Blueprint $table) {
+        $createdCompletenessScreeningSessions = $this->createTableIfMissing('completeness_screening_sessions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('protocol_id')->constrained()->cascadeOnDelete();
             $table->foreignId('protocol_submission_id')->constrained('protocol_submissions')->cascadeOnDelete();
@@ -161,14 +162,18 @@ return new class extends Migration
             $table->foreignId('screened_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
 
-            $table->unique(['protocol_id', 'protocol_submission_id']);
+            $table->unique(['protocol_id', 'protocol_submission_id'], 'screening_sessions_protocol_submission_unique');
         });
 
-        Schema::create('completeness_screening_items', function (Blueprint $table) {
+        if (! $createdCompletenessScreeningSessions) {
+            $this->repairCompletenessScreeningSessionsTable();
+        }
+
+        $createdCompletenessScreeningItems = $this->createTableIfMissing('completeness_screening_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('completeness_screening_session_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('protocol_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('protocol_submission_id')->constrained('protocol_submissions')->cascadeOnDelete();
+            $table->foreignId('completeness_screening_session_id');
+            $table->foreignId('protocol_id');
+            $table->foreignId('protocol_submission_id');
             $table->string('item_type')->default(CompletenessScreeningItemType::Field->value);
             $table->string('item_key');
             $table->string('section_key');
@@ -180,21 +185,32 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['completeness_screening_session_id', 'item_type', 'item_key'], 'screening_items_session_type_key_unique');
+            $table->foreign('completeness_screening_session_id', 'screening_items_session_fk')->references('id')->on('completeness_screening_sessions')->cascadeOnDelete();
+            $table->foreign('protocol_id', 'screening_items_protocol_fk')->references('id')->on('protocols')->cascadeOnDelete();
+            $table->foreign('protocol_submission_id', 'screening_items_submission_fk')->references('id')->on('protocol_submissions')->cascadeOnDelete();
         });
 
-        Schema::create('completeness_screening_item_responses', function (Blueprint $table) {
+        if (! $createdCompletenessScreeningItems) {
+            $this->repairCompletenessScreeningItemsTable();
+        }
+
+        $this->createTableIfMissing('completeness_screening_item_responses', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('completeness_screening_item_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('protocol_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('protocol_submission_id')->constrained('protocol_submissions')->cascadeOnDelete();
-            $table->foreignId('responded_by_rec_submitter_id')->nullable()->constrained('rec_submitters')->nullOnDelete();
+            $table->foreignId('completeness_screening_item_id');
+            $table->foreignId('protocol_id');
+            $table->foreignId('protocol_submission_id');
+            $table->foreignId('responded_by_rec_submitter_id')->nullable();
             $table->text('pi_response_note');
             $table->timestamps();
 
             $table->unique('completeness_screening_item_id', 'screening_item_responses_item_unique');
+            $table->foreign('completeness_screening_item_id', 'screening_responses_item_fk')->references('id')->on('completeness_screening_items')->cascadeOnDelete();
+            $table->foreign('protocol_id', 'screening_responses_protocol_fk')->references('id')->on('protocols')->cascadeOnDelete();
+            $table->foreign('protocol_submission_id', 'screening_responses_submission_fk')->references('id')->on('protocol_submissions')->cascadeOnDelete();
+            $table->foreign('responded_by_rec_submitter_id', 'screening_responses_submitter_fk')->references('id')->on('rec_submitters')->nullOnDelete();
         });
 
-        Schema::create('decisions', function (Blueprint $table) {
+        $this->createTableIfMissing('decisions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('protocol_id')->constrained()->cascadeOnDelete();
             $table->foreignId('protocol_submission_id')->constrained('protocol_submissions')->cascadeOnDelete();
@@ -211,7 +227,7 @@ return new class extends Migration
             $table->unique(['protocol_id', 'protocol_submission_id']);
         });
 
-        Schema::create('decision_documents', function (Blueprint $table) {
+        $this->createTableIfMissing('decision_documents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('decision_id')->constrained()->cascadeOnDelete();
             $table->foreignId('protocol_id')->constrained()->cascadeOnDelete();
@@ -225,6 +241,89 @@ return new class extends Migration
 
             $table->unique(['decision_id', 'document_type']);
         });
+    }
+
+    private function createTableIfMissing(string $tableName, Closure $callback): bool
+    {
+        if (Schema::hasTable($tableName)) {
+            return false;
+        }
+
+        Schema::create($tableName, $callback);
+
+        return true;
+    }
+
+    private function repairCompletenessScreeningSessionsTable(): void
+    {
+        if (! Schema::hasTable('completeness_screening_sessions')) {
+            return;
+        }
+
+        $this->addIndexIfMissing('completeness_screening_sessions', 'screening_sessions_protocol_submission_unique', function (Blueprint $table) {
+            $table->unique(['protocol_id', 'protocol_submission_id'], 'screening_sessions_protocol_submission_unique');
+        });
+    }
+
+    private function repairCompletenessScreeningItemsTable(): void
+    {
+        if (! Schema::hasTable('completeness_screening_items')) {
+            return;
+        }
+
+        $this->addIndexIfMissing('completeness_screening_items', 'completeness_screening_items_status_index', function (Blueprint $table) {
+            $table->index('status');
+        });
+
+        $this->addIndexIfMissing('completeness_screening_items', 'screening_items_session_type_key_unique', function (Blueprint $table) {
+            $table->unique(['completeness_screening_session_id', 'item_type', 'item_key'], 'screening_items_session_type_key_unique');
+        });
+
+        $this->addForeignKeyIfMissing('completeness_screening_items', 'screening_items_session_fk', function (Blueprint $table) {
+            $table->foreign('completeness_screening_session_id', 'screening_items_session_fk')->references('id')->on('completeness_screening_sessions')->cascadeOnDelete();
+        });
+
+        $this->addForeignKeyIfMissing('completeness_screening_items', 'screening_items_protocol_fk', function (Blueprint $table) {
+            $table->foreign('protocol_id', 'screening_items_protocol_fk')->references('id')->on('protocols')->cascadeOnDelete();
+        });
+
+        $this->addForeignKeyIfMissing('completeness_screening_items', 'screening_items_submission_fk', function (Blueprint $table) {
+            $table->foreign('protocol_submission_id', 'screening_items_submission_fk')->references('id')->on('protocol_submissions')->cascadeOnDelete();
+        });
+    }
+
+    private function addIndexIfMissing(string $tableName, string $indexName, Closure $callback): void
+    {
+        if ($this->indexExists($tableName, $indexName)) {
+            return;
+        }
+
+        Schema::table($tableName, $callback);
+    }
+
+    private function addForeignKeyIfMissing(string $tableName, string $constraintName, Closure $callback): void
+    {
+        if ($this->foreignKeyExists($tableName, $constraintName)) {
+            return;
+        }
+
+        Schema::table($tableName, $callback);
+    }
+
+    private function indexExists(string $tableName, string $indexName): bool
+    {
+        return DB::selectOne(
+            'select 1 from information_schema.statistics where table_schema = database() and table_name = ? and index_name = ? limit 1',
+            [$tableName, $indexName],
+        ) !== null;
+    }
+
+    private function foreignKeyExists(string $tableName, string $constraintName): bool
+    {
+        return DB::selectOne(
+            'select 1 from information_schema.table_constraints where constraint_schema = database() and table_name = ? and constraint_name = ? and constraint_type = ? limit 1',
+            [$tableName, $constraintName, 'FOREIGN KEY'],
+        ) !== null;
     }
 
     /**

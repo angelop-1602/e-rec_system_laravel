@@ -21,7 +21,7 @@ class StoreTrackingCorrectionRequest extends FormRequest
             'documents' => ['nullable', 'array'],
             'documents.*' => [
                 'file',
-                'mimetypes:application/msword,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png',
+                'mimetypes:application/pdf,image/jpeg,image/png,image/gif,image/webp',
                 'max:51200',
             ],
         ];

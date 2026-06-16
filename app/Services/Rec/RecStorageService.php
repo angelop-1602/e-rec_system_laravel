@@ -85,6 +85,30 @@ class RecStorageService
         );
     }
 
+    public function storeGeneratedSubmissionFile(
+        string $contents,
+        Protocol $protocol,
+        ProtocolSubmission $submission,
+        ProtocolFileFolder $folder,
+        string $documentType,
+        string $originalName,
+    ): string {
+        $this->provisionSubmissionFolders($protocol, $submission);
+        $directory = $this->submissionDirectory($protocol, $submission).'/'.$this->submissionFolderNameForFile($folder);
+        $path = $directory.'/'.$this->uniqueFilenameForOriginalName(
+            directory: $directory,
+            originalName: $originalName,
+            protocol: $protocol,
+            submission: $submission,
+            documentType: $documentType,
+            versionLabel: $this->versionLabel($submission),
+        );
+
+        Storage::disk(self::DISK)->put($path, $contents);
+
+        return $path;
+    }
+
     public function storeCaseFile(UploadedFile $file, Protocol $protocol, string $caseSubdirectory, string $slotKey): string
     {
         $this->provisionCaseFolders($protocol);
@@ -234,6 +258,7 @@ class RecStorageService
     private function documentTypeCode(string $documentType): string
     {
         return match ($documentType) {
+            'form07aProtocolReviewApplication' => 'FORM_07A_PROTOCOL_REVIEW_APPLICATION',
             'endorsementLetter' => 'ENDORSEMENT',
             'researchProposal' => 'STUDY_PROTOCOL',
             'abstract' => 'ABSTRACT',

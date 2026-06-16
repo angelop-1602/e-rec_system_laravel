@@ -56,6 +56,14 @@ class ProtocolSubmission extends Model
     }
 
     /**
+     * @return HasOne<ProtocolReviewCycle, $this>
+     */
+    public function reviewCycle(): HasOne
+    {
+        return $this->hasOne(ProtocolReviewCycle::class);
+    }
+
+    /**
      * @return BelongsTo<RecSubmitter, $this>
      */
     public function submitter(): BelongsTo

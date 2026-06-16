@@ -11,6 +11,7 @@ class WorkflowEvent extends Model
 
     protected $fillable = [
         'protocol_id',
+        'protocol_review_cycle_id',
         'actor_type',
         'actor_id',
         'event_type',
@@ -26,6 +27,14 @@ class WorkflowEvent extends Model
     public function protocol(): BelongsTo
     {
         return $this->belongsTo(Protocol::class);
+    }
+
+    /**
+     * @return BelongsTo<ProtocolReviewCycle, $this>
+     */
+    public function reviewCycle(): BelongsTo
+    {
+        return $this->belongsTo(ProtocolReviewCycle::class, 'protocol_review_cycle_id');
     }
 
     /**

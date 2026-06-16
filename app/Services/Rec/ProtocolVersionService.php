@@ -4,7 +4,6 @@ namespace App\Services\Rec;
 
 use App\DecisionResult;
 use App\Models\Protocol;
-use App\Models\ProtocolFile;
 use App\Models\ProtocolSubmission;
 use App\Models\ProtocolVersion;
 use App\ProtocolFileFolder;
@@ -192,10 +191,12 @@ class ProtocolVersionService
                 'path',
                 'folder_type',
                 'protocol_submission_id',
+                'protocol_review_cycle_id',
                 'created_at',
                 'updated_at',
             ])->forceFill([
                 'protocol_submission_id' => null,
+                'protocol_review_cycle_id' => null,
                 'protocol_version_id' => $version->id,
                 'path' => $copiedPath,
                 'folder_type' => ProtocolFileFolder::CurrentApprovedDocuments,

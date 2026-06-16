@@ -1,10 +1,10 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Send } from 'lucide-react';
+import { store as storeReview } from '@/actions/App/Http/Controllers/Rec/ReviewerAssignmentController';
+import { index as reviewerIndex } from '@/actions/App/Http/Controllers/Rec/ReviewerDashboardController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { index as reviewerIndex } from '@/actions/App/Http/Controllers/Rec/ReviewerDashboardController';
-import { store as storeReview } from '@/actions/App/Http/Controllers/Rec/ReviewerAssignmentController';
 
 type Assignment = {
     id: number;

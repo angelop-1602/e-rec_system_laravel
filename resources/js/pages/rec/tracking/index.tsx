@@ -1,11 +1,11 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Search } from 'lucide-react';
+import { create as submitCreate } from '@/actions/App/Http/Controllers/Rec/PublicSubmissionController';
+import { authenticate } from '@/actions/App/Http/Controllers/Rec/PublicTrackingController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { authenticate } from '@/actions/App/Http/Controllers/Rec/PublicTrackingController';
-import { create as submitCreate } from '@/actions/App/Http/Controllers/Rec/PublicSubmissionController';
 
 export default function TrackingLogin() {
     return (

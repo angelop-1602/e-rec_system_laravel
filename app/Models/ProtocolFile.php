@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\ProtocolFileCategory;
 use App\ProtocolFileFolder;
+use App\ProtocolFileStatus;
 use Database\Factories\ProtocolFileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,7 @@ class ProtocolFile extends Model
         'protocol_id',
         'protocol_submission_id',
         'protocol_version_id',
+        'protocol_review_cycle_id',
         'disk',
         'path',
         'original_name',
@@ -28,6 +30,7 @@ class ProtocolFile extends Model
         'slot_key',
         'document_type',
         'version_label',
+        'status',
         'uploaded_by_rec_submitter_id',
         'uploaded_by_user_id',
     ];
@@ -57,6 +60,14 @@ class ProtocolFile extends Model
     }
 
     /**
+     * @return BelongsTo<ProtocolReviewCycle, $this>
+     */
+    public function reviewCycle(): BelongsTo
+    {
+        return $this->belongsTo(ProtocolReviewCycle::class, 'protocol_review_cycle_id');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -66,6 +77,7 @@ class ProtocolFile extends Model
         return [
             'category' => ProtocolFileCategory::class,
             'folder_type' => ProtocolFileFolder::class,
+            'status' => ProtocolFileStatus::class,
         ];
     }
 }

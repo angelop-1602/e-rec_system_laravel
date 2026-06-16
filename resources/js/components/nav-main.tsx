@@ -9,18 +9,22 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
 
-export function NavMain({ items = [] }: { items: NavItem[] }) {
-    const { isCurrentOrParentUrl } = useCurrentUrl();
+export function NavMain({ items = [], label = 'Platform' }: { items: NavItem[]; label?: string }) {
+    const { isCurrentOrParentUrl, isCurrentUrl } = useCurrentUrl();
+
+    if (items.length === 0) {
+        return null;
+    }
 
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
+            <SidebarGroupLabel>{label}</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
                             asChild
-                            isActive={isCurrentOrParentUrl(item.href)}
+                            isActive={item.isActive ?? (item.match === 'exact' ? isCurrentUrl(item.href) : isCurrentOrParentUrl(item.href))}
                             tooltip={{ children: item.title }}
                         >
                             <Link href={item.href} prefetch>

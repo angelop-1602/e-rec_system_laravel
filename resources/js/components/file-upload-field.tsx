@@ -1,5 +1,6 @@
 import { FileText, UploadCloud } from 'lucide-react';
-import { useId, useState, type ChangeEvent, type ComponentPropsWithoutRef } from 'react';
+import { useId, useState } from 'react';
+import type { ChangeEvent, ComponentPropsWithoutRef } from 'react';
 
 import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
@@ -18,7 +19,7 @@ export default function FileUploadField({
     className,
     disabled,
     error,
-    helperText = 'Accepted formats: DOC, DOCX, PDF, JPG, JPEG, PNG.',
+    helperText = 'Accepted formats: PDF, JPG, JPEG, PNG, GIF, WEBP.',
     id,
     label,
     multiple,

@@ -10,11 +10,15 @@ use App\Models\ProtocolSubmission;
 use App\Models\RecSubmitter;
 use App\ProtocolFileCategory;
 use App\ProtocolFileFolder;
+use App\ProtocolFileStatus;
+use App\ProtocolReviewCycleStatus;
 use App\ProtocolStatus;
+use App\Services\Rec\DocumentGenerators\Form07aApplicationFormGenerator;
 use App\SubmissionKind;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
 class PublicSubmissionService
@@ -22,6 +26,8 @@ class PublicSubmissionService
     public function __construct(
         public RecStorageService $storage,
         public ProtocolVersionService $versions,
+        public ProtocolReviewCycleService $reviewCycles,
+        public Form07aApplicationFormGenerator $form07a,
     ) {}
 
     public function storePendingSubmission(StorePublicProtocolSubmissionRequest $request): Protocol
@@ -42,7 +48,7 @@ class PublicSubmissionService
             $protocol = Protocol::create([
                 'rec_submitter_id' => $submitter->id,
                 'title' => $payload['title'],
-                'short_title' => $payload['shortTitle'] ?: null,
+                'short_title' => null,
                 'status' => ProtocolStatus::PendingEmailVerification,
                 'involves_human_participants' => $studyType === 'human',
                 'is_animal_study' => $studyType === 'animal',
@@ -67,9 +73,18 @@ class PublicSubmissionService
             $version = $this->versions->createInitialVersion($protocol, $submission);
             $payload['protocolVersionNumber'] = $version->version_number;
             $submission->forceFill(['payload' => $payload])->save();
+            $this->reviewCycles->createForSubmission(
+                protocol: $protocol,
+                submission: $submission,
+                version: $version,
+                status: ProtocolReviewCycleStatus::PendingEmailVerification,
+            );
             $this->storage->provisionSubmissionFolders($protocol, $submission);
 
             $uploadedDocuments = $this->storePublicUploadedDocuments($request, $protocol, $submission, $submitter);
+            $formPayload = $this->mergeUploadedDocumentMetadata($payload, $uploadedDocuments);
+            $form07aFile = $this->form07a->generate($protocol, $submission, $formPayload);
+            $uploadedDocuments['slots'][Form07aApplicationFormGenerator::SLOT_KEY] = $this->storedGeneratedDocumentPayload($form07aFile);
 
             if ($this->hasUploadedDocumentMetadata($uploadedDocuments)) {
                 $submission->forceFill([
@@ -101,6 +116,11 @@ class PublicSubmissionService
         return DB::transaction(function () use ($protocol, $submitter, $responseNote, $documents): ProtocolSubmission {
             $protocol->loadMissing('currentSubmission', 'currentProtocolVersion');
             $fromStatus = $protocol->status;
+
+            if ($fromStatus === ProtocolStatus::AwaitingMissingRequirements) {
+                return $this->storeInitialCompletenessCorrection($protocol, $submitter, $responseNote, $documents);
+            }
+
             $previousSubmission = $protocol->currentSubmission;
             $nextSubmissionNumber = ((int) $protocol->submissions()->max('submission_number')) + 1;
             $payload = $previousSubmission?->payload ?? [];
@@ -137,6 +157,12 @@ class PublicSubmissionService
                 'status' => $toStatus,
             ])->save();
 
+            $this->reviewCycles->createForSubmission(
+                protocol: $protocol,
+                submission: $submission,
+                version: $version,
+                status: ProtocolReviewCycleStatus::Submitted,
+            );
             $this->storage->provisionSubmissionFolders($protocol, $submission);
             $this->storeUploadedDocuments($documents, $protocol, $submission, $submitter);
             $protocol->recordEvent('public_correction_submitted', $toStatus, $responseNote, $fromStatus);
@@ -145,13 +171,68 @@ class PublicSubmissionService
         });
     }
 
+    private function storeInitialCompletenessCorrection(Protocol $protocol, RecSubmitter $submitter, string $responseNote, ?array $documents = null): ProtocolSubmission
+    {
+        $protocol->loadMissing('currentSubmission', 'currentProtocolVersion', 'currentReviewCycle');
+        $submission = $protocol->currentSubmission;
+
+        abort_unless($submission, 422);
+
+        $payload = is_array($submission->payload) ? $submission->payload : [];
+        $replacementAudit = [];
+        $uploadedDocuments = [
+            'slots' => $this->storeUploadedDocuments(
+                documents: $documents,
+                protocol: $protocol,
+                submission: $submission,
+                submitter: $submitter,
+                status: ProtocolFileStatus::Revised,
+                replaceCurrentSlot: true,
+                replacementAudit: $replacementAudit,
+            ),
+        ];
+
+        $payload['trackingCorrection'] = [
+            'note' => $responseNote,
+            'submittedAt' => now()->toISOString(),
+            'type' => 'initial_completeness_correction',
+        ];
+
+        if ($this->hasUploadedDocumentMetadata($uploadedDocuments)) {
+            $payload = $this->mergeUploadedDocumentMetadata($payload, $uploadedDocuments);
+        }
+
+        $submission->forceFill(['payload' => $payload])->save();
+
+        $protocol->forceFill([
+            'status' => ProtocolStatus::ScreeningCompleteness,
+        ])->save();
+
+        if ($protocol->currentReviewCycle) {
+            $this->reviewCycles->markScreening($protocol->currentReviewCycle);
+        }
+
+        $protocol->recordEvent(
+            eventType: 'public_initial_correction_submitted',
+            toStatus: ProtocolStatus::ScreeningCompleteness,
+            notes: $responseNote,
+            fromStatus: ProtocolStatus::AwaitingMissingRequirements,
+            metadata: [
+                'replacement_type' => 'initial_completeness_correction',
+                'replaced_files' => $replacementAudit,
+            ],
+        );
+
+        return $submission;
+    }
+
     /**
      * @return array{tracking_code: string, pin: string}
      */
     public function verifySubmission(Protocol $protocol): array
     {
         return DB::transaction(function () use ($protocol): array {
-            $protocol->load('submitter');
+            $protocol->load('submitter', 'currentReviewCycle');
             $fromStatus = $protocol->status;
             $trackingCredentials = $protocol->submitter->issueTrackingCredentials();
             $protocolCode = $protocol->protocol_code ?: $this->generateProtocolCode($protocol);
@@ -166,6 +247,12 @@ class PublicSubmissionService
             $protocol->submitter->forceFill([
                 'email_verified_at' => $protocol->submitter->email_verified_at ?: now(),
             ])->save();
+
+            if ($protocol->currentReviewCycle) {
+                $protocol->currentReviewCycle->forceFill([
+                    'status' => ProtocolReviewCycleStatus::Submitted,
+                ])->save();
+            }
 
             $protocol->recordEvent('public_email_verified', ProtocolStatus::Submitted, fromStatus: $fromStatus);
 
@@ -182,6 +269,9 @@ class PublicSubmissionService
         Protocol $protocol,
         ProtocolSubmission $submission,
         RecSubmitter $submitter,
+        ProtocolFileStatus $status = ProtocolFileStatus::Active,
+        bool $replaceCurrentSlot = false,
+        array &$replacementAudit = [],
     ): array {
         $uploadedDocuments = [];
 
@@ -194,28 +284,86 @@ class PublicSubmissionService
                 continue;
             }
 
-            $slotKey = (string) $slotKey;
-            $isCaseLevelFile = $slotKey === 'proofOfPayment';
-            $path = $isCaseLevelFile
-                ? $this->storage->storeCaseFile($file, $protocol, 'case_files/payment', $slotKey)
-                : $this->storage->storeSubmittedFile($file, $protocol, $submission, $slotKey);
-            $category = $this->categoryForSlot($slotKey);
+            $requestedDocumentKey = (string) $slotKey;
+            $replacementFile = $replaceCurrentSlot
+                ? $this->replacementFileForDocumentKey($protocol, $submission, $requestedDocumentKey)
+                : null;
 
-            $protocolFile = $protocol->files()->create([
+            if ($replaceCurrentSlot && str_starts_with($requestedDocumentKey, 'file:') && ! $replacementFile) {
+                continue;
+            }
+
+            $slotKey = $replacementFile?->slot_key ?: $requestedDocumentKey;
+            $documentType = $replacementFile?->document_type ?: $slotKey;
+            $isCaseLevelFile = $replacementFile
+                ? $replacementFile->folder_type === ProtocolFileFolder::CasePayment
+                : $slotKey === 'proofOfPayment';
+            $folderType = $isCaseLevelFile ? ProtocolFileFolder::CasePayment : ProtocolFileFolder::SubmittedFiles;
+            $category = $replacementFile?->category ?: $this->categoryForSlot($slotKey);
+
+            if (! $replacementFile && $replaceCurrentSlot) {
+                $replacementFile = $this->currentFileForSlot($protocol, $submission, $slotKey, $isCaseLevelFile);
+            }
+
+            $path = $isCaseLevelFile
+                ? $this->storage->storeCaseFile($file, $protocol, 'case_files/payment', $documentType)
+                : $this->storage->storeSubmittedFile($file, $protocol, $submission, $documentType);
+            $fileAttributes = [
                 'protocol_submission_id' => $isCaseLevelFile ? null : $submission->id,
                 'protocol_version_id' => $isCaseLevelFile ? null : $submission->protocol_version_id,
+                'protocol_review_cycle_id' => $isCaseLevelFile ? null : $protocol->current_review_cycle_id,
                 'disk' => RecStorageService::DISK,
                 'path' => $path,
                 'original_name' => $file->getClientOriginalName(),
                 'mime_type' => $file->getMimeType(),
                 'size' => $file->getSize() ?: 0,
                 'category' => $category,
-                'folder_type' => $isCaseLevelFile ? ProtocolFileFolder::CasePayment : ProtocolFileFolder::SubmittedFiles,
+                'folder_type' => $folderType,
                 'slot_key' => $slotKey,
-                'document_type' => $slotKey,
+                'document_type' => $documentType,
                 'version_label' => $isCaseLevelFile ? null : 'V'.$submission->protocol_version_number,
+                'status' => $status,
                 'uploaded_by_rec_submitter_id' => $submitter->id,
-            ]);
+            ];
+
+            if ($replacementFile) {
+                $oldFile = [
+                    'file_id' => $replacementFile->id,
+                    'slot_key' => $slotKey,
+                    'original_name' => $replacementFile->original_name,
+                    'path' => $replacementFile->path,
+                    'disk' => $replacementFile->disk,
+                    'requested_document_key' => $requestedDocumentKey,
+                ];
+
+                $replacementFile->forceFill($fileAttributes)->save();
+                Storage::disk((string) $oldFile['disk'])->delete((string) $oldFile['path']);
+
+                $replacementAudit[] = [
+                    ...$oldFile,
+                    'new_original_name' => $replacementFile->original_name,
+                    'new_path' => $replacementFile->path,
+                    'replaced_at' => now()->toISOString(),
+                ];
+
+                $protocolFile = $replacementFile;
+            } else {
+                $protocolFile = $protocol->files()->create($fileAttributes);
+
+                if ($replaceCurrentSlot) {
+                    $replacementAudit[] = [
+                        'file_id' => $protocolFile->id,
+                        'slot_key' => $slotKey,
+                        'original_name' => null,
+                        'path' => null,
+                        'disk' => null,
+                        'requested_document_key' => $requestedDocumentKey,
+                        'new_original_name' => $protocolFile->original_name,
+                        'new_path' => $protocolFile->path,
+                        'replaced_at' => now()->toISOString(),
+                    ];
+                }
+            }
 
             $uploadedDocuments[$slotKey] = $this->storedDocumentPayload($protocolFile, $file, $slotKey, $category);
         }
@@ -295,6 +443,7 @@ class PublicSubmissionService
             $protocolFile = $protocol->files()->create([
                 'protocol_submission_id' => $submission->id,
                 'protocol_version_id' => $submission->protocol_version_id,
+                'protocol_review_cycle_id' => $protocol->current_review_cycle_id,
                 'disk' => RecStorageService::DISK,
                 'path' => $path,
                 'original_name' => $file->getClientOriginalName(),
@@ -305,6 +454,7 @@ class PublicSubmissionService
                 'slot_key' => $slotKey,
                 'document_type' => $slotKey,
                 'version_label' => 'V'.$submission->protocol_version_number,
+                'status' => ProtocolFileStatus::Active,
                 'uploaded_by_rec_submitter_id' => $submitter->id,
             ]);
 
@@ -342,6 +492,7 @@ class PublicSubmissionService
             $protocolFile = $protocol->files()->create([
                 'protocol_submission_id' => $submission->id,
                 'protocol_version_id' => $submission->protocol_version_id,
+                'protocol_review_cycle_id' => $protocol->current_review_cycle_id,
                 'disk' => RecStorageService::DISK,
                 'path' => $path,
                 'original_name' => $file->getClientOriginalName(),
@@ -352,6 +503,7 @@ class PublicSubmissionService
                 'slot_key' => $slotKey,
                 'document_type' => $slotKey,
                 'version_label' => 'V'.$submission->protocol_version_number,
+                'status' => ProtocolFileStatus::Active,
                 'uploaded_by_rec_submitter_id' => $submitter->id,
             ]);
 
@@ -376,6 +528,25 @@ class PublicSubmissionService
             'mimeType' => $file->getMimeType(),
             'originalName' => $file->getClientOriginalName(),
             'slotKey' => $slotKey,
+            'status' => $protocolFile->status->value,
+            'storageBucket' => RecStorageService::DISK,
+            'storagePath' => $protocolFile->path,
+            'uploadedAt' => ($protocolFile->created_at ?? now())->toISOString(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function storedGeneratedDocumentPayload(ProtocolFile $protocolFile): array
+    {
+        return [
+            'category' => $protocolFile->category->value,
+            'fileId' => (string) $protocolFile->id,
+            'mimeType' => $protocolFile->mime_type,
+            'originalName' => $protocolFile->original_name,
+            'slotKey' => $protocolFile->slot_key,
+            'status' => $protocolFile->status->value,
             'storageBucket' => RecStorageService::DISK,
             'storagePath' => $protocolFile->path,
             'uploadedAt' => ($protocolFile->created_at ?? now())->toISOString(),
@@ -469,10 +640,50 @@ class PublicSubmissionService
     private function categoryForSlot(string $slotKey): ProtocolFileCategory
     {
         return match ($slotKey) {
+            Form07aApplicationFormGenerator::SLOT_KEY => ProtocolFileCategory::SubmissionForm,
             'researchProposal' => ProtocolFileCategory::ProtocolDocument,
             'informedConsentForm' => ProtocolFileCategory::ConsentForm,
             default => ProtocolFileCategory::SupportingDocument,
         };
+    }
+
+    private function currentFileForSlot(Protocol $protocol, ProtocolSubmission $submission, string $slotKey, bool $isCaseLevelFile): ?ProtocolFile
+    {
+        return $protocol->files()
+            ->where('slot_key', $slotKey)
+            ->when(
+                $isCaseLevelFile,
+                fn ($query) => $query
+                    ->whereNull('protocol_submission_id')
+                    ->where('folder_type', ProtocolFileFolder::CasePayment->value),
+                fn ($query) => $query
+                    ->where('protocol_submission_id', $submission->id)
+                    ->where('folder_type', ProtocolFileFolder::SubmittedFiles->value),
+            )
+            ->latest('id')
+            ->first();
+    }
+
+    private function replacementFileForDocumentKey(Protocol $protocol, ProtocolSubmission $submission, string $documentKey): ?ProtocolFile
+    {
+        if (! str_starts_with($documentKey, 'file:')) {
+            return null;
+        }
+
+        $fileId = substr($documentKey, 5);
+
+        if (! ctype_digit($fileId)) {
+            return null;
+        }
+
+        return $protocol->files()
+            ->whereKey((int) $fileId)
+            ->where(function ($query) use ($submission): void {
+                $query
+                    ->where('protocol_submission_id', $submission->id)
+                    ->orWhereNull('protocol_submission_id');
+            })
+            ->first();
     }
 
     private function generateProtocolCode(Protocol $protocol): string

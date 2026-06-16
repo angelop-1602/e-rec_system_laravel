@@ -1,13 +1,14 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { ClipboardCheck, FileText, Plus, Search, Send, Upload, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { store as storeSubmission } from '@/actions/App/Http/Controllers/Rec/PublicSubmissionController';
+import { create as trackingCreate } from '@/actions/App/Http/Controllers/Rec/PublicTrackingController';
 import FileUploadField from '@/components/file-upload-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { store as storeSubmission } from '@/actions/App/Http/Controllers/Rec/PublicSubmissionController';
-import { create as trackingCreate } from '@/actions/App/Http/Controllers/Rec/PublicTrackingController';
 
 type FormErrors = Partial<Record<string, string>>;
 type StepKey = 'details' | 'documents' | 'review';
@@ -45,9 +46,23 @@ const documentSlots: DocumentSlot[] = [
 
 const basicDocumentSlots = documentSlots.filter((slot) => slot.group === 'basic');
 const supplementaryDocumentSlots = documentSlots.filter((slot) => slot.group === 'supplementary');
-const acceptedFileTypes = '.doc,.docx,.pdf,.jpg,.jpeg,.png';
+const acceptedFileTypes = '.pdf,.jpg,.jpeg,.png,.gif,.webp';
 const documentRowClass = 'relative grid gap-4 rounded-md border p-4';
 const removableDocumentRowClass = `${documentRowClass} pr-14`;
+const monthOptions = [
+    ['01', 'January'],
+    ['02', 'February'],
+    ['03', 'March'],
+    ['04', 'April'],
+    ['05', 'May'],
+    ['06', 'June'],
+    ['07', 'July'],
+    ['08', 'August'],
+    ['09', 'September'],
+    ['10', 'October'],
+    ['11', 'November'],
+    ['12', 'December'],
+] as const;
 
 function createRow(prefix: string): DynamicRow {
     return {
@@ -56,6 +71,7 @@ function createRow(prefix: string): DynamicRow {
 }
 
 export default function CreatePublicSubmission() {
+    const currentYear = new Date().getFullYear();
     const [currentStep, setCurrentStep] = useState<StepKey>('details');
     const [coResearchers, setCoResearchers] = useState<DynamicRow[]>([{ id: 'co-researcher-1' }]);
     const [additionalConsentForms, setAdditionalConsentForms] = useState<DynamicRow[]>([]);
@@ -69,6 +85,11 @@ export default function CreatePublicSubmission() {
     const [fundingSource, setFundingSource] = useState('');
     const [nonHumanStudyKind, setNonHumanStudyKind] = useState('');
     const [hasOtherRecSubmission, setHasOtherRecSubmission] = useState('');
+    const [startMonth, setStartMonth] = useState('');
+    const [startYear, setStartYear] = useState('');
+    const [endMonth, setEndMonth] = useState('');
+    const [endYear, setEndYear] = useState('');
+    const yearOptions = Array.from({ length: 13 }, (_, index) => String(currentYear - 2 + index));
     const currentStepIndex = steps.findIndex((step) => step.key === currentStep);
     const computedStudyType = doesNotInvolveHumanParticipants
         ? (nonHumanStudyKind === 'animal' ? 'animal' : 'non_human')
@@ -117,13 +138,11 @@ export default function CreatePublicSubmission() {
 
                                 <input type="hidden" name="study_type" value={computedStudyType} />
                                 <input type="hidden" name="uses_informed_consent" value={doesNotInvolveHumanParticipants ? '0' : '1'} />
-                                {doesNotInvolveHumanParticipants ? <input type="hidden" name="risk_level" value="not_applicable" /> : null}
 
                                 <section className={currentStep === 'details' ? 'grid gap-6' : 'hidden'}>
                                     <Panel icon={<ClipboardCheck className="size-5" />} title="General Information">
                                         <div className="grid gap-4 md:grid-cols-2">
                                             <Field label="Protocol Title" name="title" error={formErrors.title} className="md:col-span-2" />
-                                            <Field label="Short Title" name="short_title" error={formErrors.short_title} className="md:col-span-2" />
                                             <Field label="Principal Investigator Name" name="pi_name" error={formErrors.pi_name} />
                                             <Field label="Principal Investigator Position" name="pi_position" error={formErrors.pi_position} />
                                             <Field label="Principal Investigator Institution" name="pi_institution" error={formErrors.pi_institution} />
@@ -142,13 +161,8 @@ export default function CreatePublicSubmission() {
                                             onAdd={() => setCoResearchers((rows) => [...rows, createRow('co-researcher')])}
                                         >
                                             {coResearchers.map((row, index) => (
-                                                <div key={row.id} className="grid gap-4 rounded-md border p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+                                                <div key={row.id} className="grid gap-4 rounded-md border p-4 md:grid-cols-[minmax(0,1fr)_auto]">
                                                     <Field label={`Co-researcher ${index + 1} Full Name`} name={`co_researchers[${index}][name]`} error={formErrors[`co_researchers.${index}.name`]} />
-                                                    <Field
-                                                        label="Co-researcher Position / Institution"
-                                                        name={`co_researchers[${index}][position_institution]`}
-                                                        error={formErrors[`co_researchers.${index}.position_institution`]}
-                                                    />
                                                     <RemoveRowButton
                                                         disabled={coResearchers.length === 1}
                                                         onClick={() => setCoResearchers((rows) => rows.filter((item) => item.id !== row.id))}
@@ -242,8 +256,26 @@ export default function CreatePublicSubmission() {
 
                                         <Panel title="Duration of Study">
                                             <div className="grid gap-4 md:grid-cols-2">
-                                                <Field label="Expected Data Collection Start" name="start_date" type="month" error={formErrors.start_date} />
-                                                <Field label="Expected Study Completion" name="end_date" type="month" error={formErrors.end_date} />
+                                                <MonthYearField
+                                                    label="Expected Data Collection Start"
+                                                    name="start_date"
+                                                    month={startMonth}
+                                                    year={startYear}
+                                                    years={yearOptions}
+                                                    error={formErrors.start_date}
+                                                    onMonthChange={setStartMonth}
+                                                    onYearChange={setStartYear}
+                                                />
+                                                <MonthYearField
+                                                    label="Expected Study Completion"
+                                                    name="end_date"
+                                                    month={endMonth}
+                                                    year={endYear}
+                                                    years={yearOptions}
+                                                    error={formErrors.end_date}
+                                                    onMonthChange={setEndMonth}
+                                                    onYearChange={setEndYear}
+                                                />
                                             </div>
                                         </Panel>
                                     </div>
@@ -273,30 +305,29 @@ export default function CreatePublicSubmission() {
                                         <InputError message={formErrors.does_not_involve_human_participants} />
 
                                         {doesNotInvolveHumanParticipants ? (
-                                            <SelectField
-                                                label="Non-human Study Classification"
-                                                name="non_human_study_kind"
-                                                error={formErrors.non_human_study_kind}
-                                                value={nonHumanStudyKind}
-                                                onChange={setNonHumanStudyKind}
-                                                options={[
-                                                    ['animal', 'Experimental / animal study'],
-                                                    ['non_human', 'Other non-human study'],
-                                                ]}
-                                            />
-                                        ) : (
-                                            <div className="grid gap-4 md:grid-cols-2">
+                                            <div className="grid gap-4">
                                                 <SelectField
-                                                    label="Risk Level"
-                                                    name="risk_level"
-                                                    error={formErrors.risk_level}
+                                                    label="Non-human Study Classification"
+                                                    name="non_human_study_kind"
+                                                    error={formErrors.non_human_study_kind}
+                                                    value={nonHumanStudyKind}
+                                                    onChange={setNonHumanStudyKind}
                                                     options={[
-                                                        ['minimal', 'Minimal risk'],
-                                                        ['more_than_minimal', 'More than minimal risk'],
+                                                        ['animal', 'Experimental / animal study'],
+                                                        ['non_human', 'Other non-human study'],
                                                     ]}
                                                 />
+                                                <Textarea
+                                                    label="Type and brief description of participants"
+                                                    name="participant_description"
+                                                    error={formErrors.participant_description}
+                                                    description="For studies with no human participants, explain why no human participants are involved."
+                                                />
+                                            </div>
+                                        ) : (
+                                            <div className="grid gap-4 md:grid-cols-2">
                                                 <Field label="Number of Participants" name="participant_count" type="number" error={formErrors.participant_count} />
-                                                <Textarea label="Type and Brief Description of Participants" name="participant_description" error={formErrors.participant_description} className="md:col-span-2" />
+                                                <Textarea label="Type and brief description of participants" name="participant_description" error={formErrors.participant_description} className="md:col-span-2" />
                                             </div>
                                         )}
                                     </Panel>
@@ -710,6 +741,70 @@ function SelectField({
                     </option>
                 ))}
             </select>
+            <InputError message={error} />
+        </div>
+    );
+}
+
+function MonthYearField({
+    error,
+    label,
+    month,
+    name,
+    onMonthChange,
+    onYearChange,
+    year,
+    years,
+}: {
+    error?: string;
+    label: string;
+    month: string;
+    name: string;
+    onMonthChange: (value: string) => void;
+    onYearChange: (value: string) => void;
+    year: string;
+    years: string[];
+}) {
+    const monthId = `${name}_month`;
+    const yearId = `${name}_year`;
+    const value = month && year ? `${year}-${month}` : '';
+
+    return (
+        <div className="grid gap-2">
+            <Label htmlFor={monthId}>{label}</Label>
+            <input type="hidden" name={name} value={value} />
+            <div className="grid gap-2 sm:grid-cols-2">
+                <select
+                    id={monthId}
+                    className="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    value={month}
+                    onChange={(event) => onMonthChange(event.target.value)}
+                >
+                    <option value="" disabled>
+                        Month
+                    </option>
+                    {monthOptions.map(([value, optionLabel]) => (
+                        <option key={value} value={value}>
+                            {optionLabel}
+                        </option>
+                    ))}
+                </select>
+                <select
+                    id={yearId}
+                    className="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    value={year}
+                    onChange={(event) => onYearChange(event.target.value)}
+                >
+                    <option value="" disabled>
+                        Year
+                    </option>
+                    {years.map((value) => (
+                        <option key={value} value={value}>
+                            {value}
+                        </option>
+                    ))}
+                </select>
+            </div>
             <InputError message={error} />
         </div>
     );

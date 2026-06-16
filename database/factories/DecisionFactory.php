@@ -24,6 +24,7 @@ class DecisionFactory extends Factory
     {
         return [
             'protocol_id' => Protocol::factory()->submitted(),
+            'protocol_review_cycle_id' => null,
             'protocol_submission_id' => ProtocolSubmission::factory(),
             'review_route' => ReviewRoute::Expedited,
             'decision_result' => DecisionResult::Approved,

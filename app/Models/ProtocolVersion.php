@@ -7,6 +7,7 @@ use Database\Factories\ProtocolVersionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProtocolVersion extends Model
 {
@@ -54,6 +55,14 @@ class ProtocolVersion extends Model
     public function nextVersion(): BelongsTo
     {
         return $this->belongsTo(ProtocolVersion::class, 'next_protocol_version_id');
+    }
+
+    /**
+     * @return HasMany<ProtocolReviewCycle, $this>
+     */
+    public function reviewCycles(): HasMany
+    {
+        return $this->hasMany(ProtocolReviewCycle::class);
     }
 
     public function label(): string

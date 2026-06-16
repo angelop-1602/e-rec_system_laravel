@@ -1,7 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { Inbox } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { index as chairDashboard } from '@/actions/App/Http/Controllers/Rec/ChairDashboardController';
 import { index as chairIndex, show as chairShow } from '@/actions/App/Http/Controllers/Rec/ChairQueueController';
+import { Button } from '@/components/ui/button';
 
 type Protocol = {
     id: number;
@@ -20,17 +21,20 @@ export default function ChairQueue({ protocols }: { protocols: Protocol[] }) {
     return (
         <>
             <Head title="REC Chair Queue" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="flex flex-col justify-between gap-3 rounded-xl border border-sidebar-border/70 p-4 md:flex-row md:items-center dark:border-sidebar-border">
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4">
+                <header className="flex flex-col justify-between gap-3 border-b pb-4 md:flex-row md:items-end">
                     <div className="flex items-center gap-3">
-                    <Inbox className="size-6" />
-                    <div>
-                        <h1 className="text-2xl font-semibold">REC Chair Queue</h1>
-                        <p className="text-sm text-muted-foreground">{protocols.length} verified submissions</p>
+                        <Inbox className="size-6" />
+                        <div>
+                            <h1 className="text-2xl font-semibold">Protocol Queue</h1>
+                            <p className="text-sm text-muted-foreground">{protocols.length} active verified submissions</p>
+                        </div>
                     </div>
-                    </div>
-                </div>
-                <div className="overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                    <Button variant="outline" size="sm" asChild>
+                        <Link href={chairDashboard()}>Overview</Link>
+                    </Button>
+                </header>
+                <div className="overflow-hidden rounded-lg border">
                     <table className="w-full text-sm">
                         <thead className="bg-muted/50 text-left">
                             <tr>
@@ -78,7 +82,11 @@ export default function ChairQueue({ protocols }: { protocols: Protocol[] }) {
 ChairQueue.layout = {
     breadcrumbs: [
         {
-            title: 'Chair Workspace',
+            title: 'REC Chair',
+            href: chairDashboard(),
+        },
+        {
+            title: 'Protocol Queue',
             href: chairIndex(),
         },
     ],

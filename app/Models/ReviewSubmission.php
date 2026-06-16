@@ -11,6 +11,7 @@ class ReviewSubmission extends Model
 {
     protected $fillable = [
         'review_assignment_id',
+        'protocol_review_cycle_id',
         'protocol_id',
         'reviewer_id',
         'recommendation',
@@ -25,6 +26,14 @@ class ReviewSubmission extends Model
     public function assignment(): BelongsTo
     {
         return $this->belongsTo(ReviewAssignment::class, 'review_assignment_id');
+    }
+
+    /**
+     * @return BelongsTo<ProtocolReviewCycle, $this>
+     */
+    public function reviewCycle(): BelongsTo
+    {
+        return $this->belongsTo(ProtocolReviewCycle::class, 'protocol_review_cycle_id');
     }
 
     /**

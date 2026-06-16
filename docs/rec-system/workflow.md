@@ -10,8 +10,8 @@
 ## Review Routing
 
 - Exempted: no human participants or animal/experimental study.
-- Expedited: human participants with minimal risk.
-- Full board: human participants with more than minimal risk.
+- Expedited: chair classifies a human-participant study as minimal risk during screening.
+- Full board: chair classifies a human-participant study as more than minimal risk during screening.
 - Animal studies remain in the exempted route and use Form 06B IACUC.
 
 ## Main Statuses
@@ -42,10 +42,17 @@ Tracking code and PIN allow status checks, correction uploads, and resubmissions
 ## Protocol Versioning
 
 - Initial submission creates V1.
-- Missing-requirement correction keeps the current version.
+- Missing-requirement correction during initial completeness screening keeps the current submission and V1. If a PI replaces an existing document at this stage, the old private file is deleted immediately, the same `protocol_files` row points to the new private file, and the file status becomes `revised`.
 - Minor or major revision decisions require the next resubmission to increment the version.
 - Approved and qualified-for-exemption decisions approve the current version and do not increment it.
 - The latest approved version is copied into `case_files/current_approved_documents/`.
+
+## Review Cycles
+
+- Each protocol submission transaction creates or owns one `protocol_review_cycles` row.
+- Initial review, resubmission review, amendment review, progress report review, final report review, early termination, and appeal are separate cycles under the same protocol code.
+- Completeness screening, reviewer assignments, reviewer submissions, review issues, decisions, decision documents, released files, workflow events, and important dates are linked to the active cycle.
+- When a decision is issued, the current cycle records completion, notification, and closure dates. If the decision requires revisions, the next public resubmission creates the next cycle.
 
 ## Transaction Storage
 

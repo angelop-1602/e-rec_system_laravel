@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ClipboardList } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { index as reviewerIndex, show as reviewerShow } from '@/actions/App/Http/Controllers/Rec/ReviewerDashboardController';
+import { Button } from '@/components/ui/button';
 
 type Assignment = {
     id: number;

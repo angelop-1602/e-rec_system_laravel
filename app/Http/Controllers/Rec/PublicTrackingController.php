@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers\Rec;
 
+use App\CompletenessScreeningItemStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Rec\StoreTrackingCorrectionRequest;
 use App\Http\Requests\Rec\VerifyTrackingAccessRequest;
+use App\Models\CompletenessScreeningItem;
 use App\Models\Protocol;
+use App\Models\ProtocolFile;
 use App\Models\RecSubmitter;
 use App\ProtocolStatus;
 use App\Services\Rec\PublicSubmissionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -52,6 +56,7 @@ class PublicTrackingController extends Controller
                 ->chairVisible()
                 ->with([
                     'currentSubmission.files',
+                    'currentSubmission.screeningSession.items',
                     'files',
                     'workflowEvents' => fn ($events) => $events->latest('created_at'),
                     'decisions.documents',
@@ -81,7 +86,7 @@ class PublicTrackingController extends Controller
         abort_unless($submitter && $protocol->rec_submitter_id === $submitter->id, 403);
         abort_unless($protocol->needsSubmitterAction(), 403);
 
-        /** @var array<string, \Illuminate\Http\UploadedFile>|null $documents */
+        /** @var array<string, UploadedFile>|null $documents */
         $documents = $request->file('documents');
 
         $submissions->storeCorrectionSubmission(
@@ -130,7 +135,6 @@ class PublicTrackingController extends Controller
             'id' => $protocol->id,
             'protocolCode' => $protocol->protocol_code,
             'title' => $protocol->title,
-            'shortTitle' => $protocol->short_title,
             'status' => $protocol->status->value,
             'statusLabel' => $protocol->status->label(),
             'reviewRoute' => $protocol->review_route?->value,
@@ -138,11 +142,14 @@ class PublicTrackingController extends Controller
             'needsSubmitterAction' => $protocol->needsSubmitterAction(),
             'submittedAt' => $protocol->submitted_at?->toISOString(),
             'decisionAt' => $protocol->decision_at?->toISOString(),
+            'correctionRequests' => $this->correctionRequests($protocol),
             'files' => $protocol->files->map(fn ($file): array => [
                 'id' => $file->id,
                 'originalName' => $file->original_name,
                 'category' => $file->category->value,
                 'slotKey' => $file->slot_key,
+                'status' => $file->status->value,
+                'statusLabel' => $file->status->label(),
                 'createdAt' => $file->created_at?->toISOString(),
             ])->values(),
             'events' => $protocol->workflowEvents
@@ -168,5 +175,64 @@ class PublicTrackingController extends Controller
                 ])->values(),
             ])->values(),
         ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function correctionRequests(Protocol $protocol): array
+    {
+        if ($protocol->status !== ProtocolStatus::AwaitingMissingRequirements) {
+            return [];
+        }
+
+        $items = $protocol->currentSubmission?->screeningSession?->items;
+
+        if (! $items) {
+            return [];
+        }
+
+        return $items
+            ->filter(fn (CompletenessScreeningItem $item): bool => in_array($item->status, [
+                CompletenessScreeningItemStatus::Returned,
+                CompletenessScreeningItemStatus::Missing,
+            ], true))
+            ->sortBy('sort_order')
+            ->values()
+            ->map(function (CompletenessScreeningItem $item) use ($protocol): array {
+                $file = $this->fileForCorrectionRequest($protocol, $item);
+
+                return [
+                    'id' => $item->id,
+                    'label' => $item->label_snapshot,
+                    'note' => $item->chair_note,
+                    'status' => $item->status->value,
+                    'statusLabel' => $item->status === CompletenessScreeningItemStatus::Returned
+                        ? 'Revision required'
+                        : 'Required document',
+                    'uploadKey' => $file ? 'file:'.$file->id : $item->item_key,
+                    'fileName' => $file?->original_name,
+                ];
+            })
+            ->all();
+    }
+
+    private function fileForCorrectionRequest(Protocol $protocol, CompletenessScreeningItem $item): ?ProtocolFile
+    {
+        $fileId = data_get($item->value_snapshot, 'file_id');
+
+        if ($fileId) {
+            return $protocol->files->first(fn (ProtocolFile $file): bool => (string) $file->id === (string) $fileId);
+        }
+
+        if ($item->item_type->value !== 'document') {
+            return null;
+        }
+
+        return $protocol->files
+            ->filter(fn (ProtocolFile $file): bool => $file->slot_key === $item->item_key
+                && ($file->protocol_submission_id === $protocol->current_submission_id || $file->protocol_submission_id === null))
+            ->sortByDesc('id')
+            ->first();
     }
 }

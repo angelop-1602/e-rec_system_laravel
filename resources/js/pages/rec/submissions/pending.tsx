@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { MailCheck, Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { create as trackingCreate } from '@/actions/App/Http/Controllers/Rec/PublicTrackingController';
+import { Button } from '@/components/ui/button';
 
 type Protocol = {
     id: number;

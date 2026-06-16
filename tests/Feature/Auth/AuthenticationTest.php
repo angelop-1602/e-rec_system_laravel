@@ -1,5 +1,6 @@
 <?php
 
+use App\AppRole;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\Features;
@@ -20,6 +21,46 @@ test('users can authenticate using the login screen', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+});
+
+test('chair users are redirected to the chair workspace after login', function () {
+    $user = User::factory()->create();
+    $user->assignRole(AppRole::Chair);
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('rec.chair.dashboard', absolute: false));
+});
+
+test('reviewer users are redirected to the reviewer workspace after login', function () {
+    $user = User::factory()->create();
+    $user->assignRole(AppRole::Reviewer);
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('rec.reviewer.assignments.index', absolute: false));
+});
+
+test('users with chair and reviewer roles are redirected to the chair workspace after login', function () {
+    $user = User::factory()->create();
+    $user->assignRole(AppRole::Chair);
+    $user->assignRole(AppRole::Reviewer);
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('rec.chair.dashboard', absolute: false));
 });
 
 test('users with two factor enabled are redirected to two factor challenge', function () {

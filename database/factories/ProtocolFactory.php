@@ -27,6 +27,7 @@ class ProtocolFactory extends Factory
             'status' => ProtocolStatus::PendingEmailVerification,
             'review_route' => null,
             'current_submission_id' => null,
+            'current_review_cycle_id' => null,
             'involves_human_participants' => true,
             'is_animal_study' => false,
             'submitted_at' => null,

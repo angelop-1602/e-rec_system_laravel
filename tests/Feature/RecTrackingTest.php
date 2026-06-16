@@ -1,8 +1,13 @@
 <?php
 
+use App\CompletenessScreeningItemStatus;
+use App\CompletenessScreeningItemType;
 use App\Models\Protocol;
 use App\Models\ProtocolSubmission;
 use App\Models\RecSubmitter;
+use App\ProtocolFileCategory;
+use App\ProtocolFileFolder;
+use App\ProtocolFileStatus;
 use App\ProtocolStatus;
 use App\ProtocolVersionStatus;
 use App\Services\Rec\RecStorageService;
@@ -58,11 +63,57 @@ test('corrections can be submitted only when requested', function () {
     [$submitter, $protocol] = verifiedTrackedProtocol([
         'status' => ProtocolStatus::AwaitingMissingRequirements,
     ]);
+    $protocol->load('currentSubmission', 'currentProtocolVersion');
+    $storage = app(RecStorageService::class);
+    $oldPath = $storage->submissionDirectory($protocol, $protocol->currentSubmission).'/submitted_files/old-protocol.pdf';
+
+    Storage::disk('rec')->put($oldPath, 'old-protocol');
+
+    $oldFile = $protocol->files()->create([
+        'protocol_submission_id' => $protocol->currentSubmission->id,
+        'protocol_version_id' => $protocol->currentProtocolVersion->id,
+        'disk' => RecStorageService::DISK,
+        'path' => $oldPath,
+        'original_name' => 'old-protocol.pdf',
+        'mime_type' => 'application/pdf',
+        'size' => 12,
+        'category' => ProtocolFileCategory::ProtocolDocument,
+        'folder_type' => ProtocolFileFolder::SubmittedFiles,
+        'slot_key' => 'researchProposal',
+        'document_type' => 'researchProposal',
+        'version_label' => 'V1',
+    ]);
+    $screeningSession = $protocol->currentSubmission->screeningSession()->create([
+        'protocol_id' => $protocol->id,
+        'summary_note' => 'Revise the study protocol.',
+    ]);
+
+    $screeningSession->items()->create([
+        'protocol_id' => $protocol->id,
+        'protocol_submission_id' => $protocol->currentSubmission->id,
+        'item_type' => CompletenessScreeningItemType::Document,
+        'item_key' => 'researchProposal',
+        'section_key' => 'basic_requirements',
+        'label_snapshot' => 'Research Proposal / Study Protocol',
+        'sort_order' => 1,
+        'status' => CompletenessScreeningItemStatus::Returned,
+        'chair_note' => 'Upload the corrected protocol.',
+        'value_snapshot' => [
+            'file_id' => $oldFile->id,
+        ],
+    ]);
 
     $this->post(route('rec.tracking.authenticate'), [
         'tracking_code' => $submitter->tracking_code,
         'pin' => '123456',
     ]);
+
+    $this->get(route('rec.tracking.show', ['trackingCode' => $submitter->tracking_code]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('protocols.0.correctionRequests.0.label', 'Research Proposal / Study Protocol')
+            ->where('protocols.0.correctionRequests.0.uploadKey', 'file:'.$oldFile->id)
+            ->where('protocols.0.correctionRequests.0.fileName', 'old-protocol.pdf'));
 
     $this->post(route('rec.tracking.corrections.store', [
         'trackingCode' => $submitter->tracking_code,
@@ -70,26 +121,32 @@ test('corrections can be submitted only when requested', function () {
     ]), [
         'pi_response_note' => 'Uploaded the missing consent document.',
         'documents' => [
-            'correction' => UploadedFile::fake()->create('corrected-consent.pdf', 80, 'application/pdf'),
+            'file:'.$oldFile->id => UploadedFile::fake()->create('corrected-protocol.pdf', 80, 'application/pdf'),
         ],
     ])->assertRedirect(route('rec.tracking.show', ['trackingCode' => $submitter->tracking_code]));
 
-    $protocol->refresh();
+    $protocol->refresh()->load(['currentSubmission', 'submissions', 'protocolVersions', 'files', 'workflowEvents']);
+    $revisedProtocolFile = $protocol->files->firstWhere('slot_key', 'researchProposal');
+    $correctionEvent = $protocol->workflowEvents->firstWhere('event_type', 'public_initial_correction_submitted');
 
     expect($protocol->status)->toBe(ProtocolStatus::ScreeningCompleteness)
-        ->and($protocol->submissions)->toHaveCount(2)
+        ->and($protocol->submissions)->toHaveCount(1)
         ->and($protocol->protocolVersions)->toHaveCount(1)
-        ->and($protocol->files)->toHaveCount(1);
+        ->and($protocol->files)->toHaveCount(1)
+        ->and($revisedProtocolFile->disk)->toBe('rec')
+        ->and($revisedProtocolFile->status)->toBe(ProtocolFileStatus::Revised)
+        ->and($revisedProtocolFile->version_label)->toBe('V1')
+        ->and($revisedProtocolFile->original_name)->toBe('corrected-protocol.pdf')
+        ->and($revisedProtocolFile->path)->toStartWith($storage->submissionDirectory($protocol, $protocol->currentSubmission).'/submitted_files/')
+        ->and($revisedProtocolFile->path)->toContain('SUB001')
+        ->and($revisedProtocolFile->path)->toContain('V1')
+        ->and($correctionEvent)->not->toBeNull()
+        ->and(data_get($correctionEvent->metadata, 'replaced_files.0.original_name'))->toBe('old-protocol.pdf')
+        ->and(data_get($correctionEvent->metadata, 'replaced_files.0.new_original_name'))->toBe('corrected-protocol.pdf')
+        ->and(data_get($correctionEvent->metadata, 'replaced_files.0.requested_document_key'))->toBe('file:'.$oldFile->id);
 
-    $storage = app(RecStorageService::class);
-    $latestSubmission = $protocol->submissions()->latest('submission_number')->firstOrFail();
-
-    expect($protocol->files->first()->disk)->toBe('rec')
-        ->and($latestSubmission->protocol_version_number)->toBe(1)
-        ->and($protocol->files->first()->path)->toStartWith($storage->submissionDirectory($protocol, $latestSubmission).'/submitted_files/')
-        ->and($protocol->files->first()->path)->toContain('SUB_002_RESUBMISSION_');
-
-    Storage::disk('rec')->assertExists($protocol->files->first()->path);
+    Storage::disk('rec')->assertMissing($oldPath);
+    Storage::disk('rec')->assertExists($revisedProtocolFile->path);
 });
 
 test('revision-required resubmissions increment the protocol version', function () {
@@ -129,6 +186,28 @@ test('revision-required resubmissions increment the protocol version', function 
     Storage::disk('rec')->assertExists($revisedProtocolFile->path);
 });
 
+test('tracking corrections reject word protocol documents', function () {
+    Storage::fake('rec');
+    [$submitter, $protocol] = verifiedTrackedProtocol([
+        'status' => ProtocolStatus::RevisionsRequiredMinor,
+    ]);
+
+    $this->post(route('rec.tracking.authenticate'), [
+        'tracking_code' => $submitter->tracking_code,
+        'pin' => '123456',
+    ]);
+
+    $this->post(route('rec.tracking.corrections.store', [
+        'trackingCode' => $submitter->tracking_code,
+        'protocol' => $protocol,
+    ]), [
+        'pi_response_note' => 'Uploaded revised protocol V2.',
+        'documents' => [
+            'researchProposal' => UploadedFile::fake()->create('revised-protocol.docx', 90, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+        ],
+    ])->assertSessionHasErrors(['documents.researchProposal']);
+});
+
 test('final records cannot be edited through tracking', function () {
     [$submitter, $protocol] = verifiedTrackedProtocol([
         'status' => ProtocolStatus::Approved,
@@ -166,7 +245,7 @@ function verifiedTrackedProtocol(array $protocolOverrides = []): array
             'payload' => [
                 'title' => $protocol->title,
                 'piEmailAddress' => $submitter->email,
-                'riskLevel' => 'minimal',
+                'riskLevel' => null,
                 'studyType' => 'human',
             ],
         ]);

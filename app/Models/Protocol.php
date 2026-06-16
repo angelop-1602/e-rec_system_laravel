@@ -24,6 +24,7 @@ class Protocol extends Model
         'status',
         'review_route',
         'current_submission_id',
+        'current_review_cycle_id',
         'current_protocol_version_id',
         'current_approved_protocol_version_id',
         'involves_human_participants',
@@ -48,6 +49,14 @@ class Protocol extends Model
     public function currentSubmission(): BelongsTo
     {
         return $this->belongsTo(ProtocolSubmission::class, 'current_submission_id');
+    }
+
+    /**
+     * @return BelongsTo<ProtocolReviewCycle, $this>
+     */
+    public function currentReviewCycle(): BelongsTo
+    {
+        return $this->belongsTo(ProtocolReviewCycle::class, 'current_review_cycle_id');
     }
 
     /**
@@ -80,6 +89,14 @@ class Protocol extends Model
     public function protocolVersions(): HasMany
     {
         return $this->hasMany(ProtocolVersion::class);
+    }
+
+    /**
+     * @return HasMany<ProtocolReviewCycle, $this>
+     */
+    public function reviewCycles(): HasMany
+    {
+        return $this->hasMany(ProtocolReviewCycle::class);
     }
 
     /**
@@ -134,14 +151,18 @@ class Protocol extends Model
         ], true);
     }
 
-    public function recordEvent(string $eventType, ProtocolStatus|string $toStatus, ?string $notes = null, ProtocolStatus|string|null $fromStatus = null): WorkflowEvent
+    /**
+     * @param  array<string, mixed>  $metadata
+     */
+    public function recordEvent(string $eventType, ProtocolStatus|string $toStatus, ?string $notes = null, ProtocolStatus|string|null $fromStatus = null, array $metadata = []): WorkflowEvent
     {
         return $this->workflowEvents()->create([
+            'protocol_review_cycle_id' => $this->current_review_cycle_id,
             'event_type' => $eventType,
             'from_status' => $fromStatus instanceof ProtocolStatus ? $fromStatus->value : $fromStatus,
             'to_status' => $toStatus instanceof ProtocolStatus ? $toStatus->value : $toStatus,
             'notes' => $notes,
-            'metadata' => [],
+            'metadata' => $metadata,
         ]);
     }
 

@@ -6,17 +6,28 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Rec\StoreReviewSubmissionRequest;
 use App\Models\ReviewAssignment;
 use App\ReviewAssignmentStatus;
+use App\Services\Rec\ProtocolReviewCycleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
 class ReviewerAssignmentController extends Controller
 {
-    public function store(StoreReviewSubmissionRequest $request, ReviewAssignment $assignment): RedirectResponse
+    public function store(StoreReviewSubmissionRequest $request, ReviewAssignment $assignment, ProtocolReviewCycleService $reviewCycles): RedirectResponse
     {
         abort_unless($assignment->reviewer_id === $request->user()?->id, 403);
 
-        DB::transaction(function () use ($request, $assignment): void {
+        DB::transaction(function () use ($request, $assignment, $reviewCycles): void {
+            $assignment->loadMissing('protocol.currentSubmission.protocolVersion', 'reviewCycle');
+            $cycle = $assignment->reviewCycle ?: $reviewCycles->ensureForCurrentSubmission($assignment->protocol);
+
+            if ($cycle && ! $assignment->protocol_review_cycle_id) {
+                $assignment->forceFill([
+                    'protocol_review_cycle_id' => $cycle->id,
+                ])->save();
+            }
+
             $submission = $assignment->submissions()->create([
+                'protocol_review_cycle_id' => $cycle?->id,
                 'protocol_id' => $assignment->protocol_id,
                 'reviewer_id' => $assignment->reviewer_id,
                 'recommendation' => $request->string('recommendation')->toString(),

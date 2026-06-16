@@ -20,9 +20,10 @@ The Laravel application is the source of truth for the REC workflow. The old Nex
 ## Module Ownership
 
 - Public submission and tracking live in REC public controllers and Inertia pages.
-- Chair workflow owns queue, completeness screening, routing, assignments, decisions, and archive.
-- Reviewer workflow owns assigned reviews and reviewer assessment payloads.
+- Chair workflow owns queue, completeness screening, routing, assignments, decisions, review-cycle dates, and archive.
+- Reviewer workflow owns assigned reviews and reviewer assessment payloads inside the active review cycle.
 - REC domain tables store JSON payloads to preserve old form data while Laravel-specific screens evolve.
+- `protocol_review_cycles` is the bridge between one protocol and many REC processes. It groups each submission transaction's screening, review assignments, reviewer forms, decisions, notification records, files, events, and dates.
 
 ## Security
 
